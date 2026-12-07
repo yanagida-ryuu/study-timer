@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>컬러 집중 타이머</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 /* VOICE: 조용하고 정돈된 책상 위 도구. 말수 적게.
    IDEA: 책상 위에 올려두는 원형 비주얼 타이머 — 숫자 대신 줄어드는 색 조각.
-   PICTURE: 화면 절반을 차지하는 큰 다이얼. 드래그로 시간을 맞춤.
+   PICTURE: 화면 절반을 차지하는 큰 다이얼.
    COLOUR and TYPE: 흰 바탕/밤엔 먹색, 집중은 선택한 한 가지 색, 휴식은 파랑. IBM Plex Sans KR.
-   LAYOUT: 왼쪽 다이얼, 오른쪽 조작판, 아래 오늘 기록과 호흡. 600px 아래에선 세로로. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#17171a,#f1f1f3);--muted:light-dark(#6c6c72,#9c9ca4);--face:light-dark(#f3f3f1,#1f1f23);--line:light-dark(#e4e4e0,#2f2f35);--chip:light-dark(#f6f6f4,#232328);--c:#ef4b3f;--brk:#3b7be0}
+   LAYOUT: 왼쪽 타이머, 오른쪽 사이드바(내 목표 + 친구들). 좁은 화면에선 사이드바가 서랍으로. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#17171a,#f1f1f3);--muted:light-dark(#6c6c72,#9c9ca4);--face:light-dark(#f3f3f1,#1f1f23);--line:light-dark(#e4e4e0,#2f2f35);--chip:light-dark(#f6f6f4,#232328);--side:light-dark(#fafaf8,#18181b);--c:#ef4b3f;--brk:#3b7be0;--mon:#1f9d8b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Hiragino Sans","Yu Gothic UI","Meiryo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
 h1,h2{margin:0;line-height:1.1;text-wrap:balance;font-weight:600}
 button,input,select{font:inherit;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 16px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+button,select{white-space:nowrap;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .muted{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -29,19 +29,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{
 <body>
 
 <style>
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:clamp(16px,3vw,32px)}
-.top h1{font-size:clamp(26px,3.4vw,36px)}
-.toprt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
-#recBtn,#frBtn{font-size:15px}#recBtn b{margin-left:6px;color:var(--c)}#frBtn b{margin-left:4px;color:#1f9d5a;font-weight:600}
-.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.dialbox{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(16px,3vw,32px)}
+.top h1{font-size:clamp(26px,3.2vw,36px)}
+.toprt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+#lang{padding:0 10px;font-size:15px}
+#recBtn,#sideBtn{font-size:15px}#recBtn b{margin-left:6px;color:var(--c)}
+#sideBtn{display:none}#sideBtn b{margin-left:4px;color:#1f9d5a}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.dialbox{position:relative;aspect-ratio:1;width:100%;max-width:520px;justify-self:center}
 #dial{width:100%;height:100%;display:block;border-radius:50%}
-.settime{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.settime label{display:flex;align-items:center;gap:6px;font-size:15px}
-.settime input{width:76px;min-height:44px;font-size:18px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);text-align:right;font-variant-numeric:tabular-nums}
 .lamp{animation:blink 1.6s ease-in-out infinite}.lamp-glow{opacity:.25;animation:glow 1.6s ease-in-out infinite;transform-origin:200px 4px}
 @keyframes blink{50%{opacity:.45}}@keyframes glow{50%{opacity:0;transform:scale(1.8)}}
-.readout{text-align:center;margin-top:10px;font-size:15px;min-height:24px}
+.readout{text-align:center;margin-top:10px;min-height:24px}
 .readout b{font-variant-numeric:tabular-nums;font-size:20px}
 .panel{display:grid;gap:18px}
 .phase{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1}
@@ -50,12 +50,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{
 .go{background:var(--c);border-color:var(--c);color:#fff;font-weight:600;min-width:120px;font-size:17px}
 .go.brk{background:var(--brk);border-color:var(--brk)}
 .lbl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.settime{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.settime label{display:flex;align-items:center;gap:6px;font-size:15px}
+.settime input{width:76px;min-height:44px;font-size:18px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);text-align:right;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-width:56px;padding:0 12px}
 .chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .chips .sw{min-width:44px;width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}
 .sw[aria-pressed=true]{border-color:var(--ink)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:transparent}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .loopset{display:flex;flex-wrap:wrap;gap:14px}
@@ -66,54 +69,58 @@ button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{
 .toggles label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .toggles input{width:20px;height:20px;accent-color:var(--c)}
 .done{font-size:15px;min-height:22px;color:var(--c);font-weight:600}
-@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.dialbox{max-width:440px}}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.dialbox{max-width:420px}}
 </style>
+<div class="layout">
+<div>
 <section class="band">
  <div class="wrap">
   <div class="top">
-   <h1>컬러 집중 타이머</h1>
-   <div class="toprt"><span class="muted">스페이스 = 시작/멈춤</span><button id="frBtn">친구들 <b id="frLive"></b></button><button id="recBtn">공부 기록 <b id="recMin">0분</b></button></div>
+   <h1 data-i="title">컬러 집중 타이머</h1>
+   <div class="toprt">
+    <select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select>
+    <button id="recBtn"><span data-i="record">공부 기록</span><b id="recMin">0분</b></button>
+    <button id="sideBtn"><span data-i="sideBtn">친구·목표</span><b id="sideLive"></b></button>
+   </div>
   </div>
   <div class="main">
    <div>
-    <div class="dialbox">
-     <svg id="dial" viewBox="-8 -12 416 420" role="img" aria-label="남은 시간"></svg>
-    </div>
+    <div class="dialbox"><svg id="dial" viewBox="-8 -12 416 420" role="img"></svg></div>
     <div class="readout muted" id="readout"></div>
    </div>
    <div class="panel">
-    <div class="phase" id="phase">집중<small id="sub">준비됐어요</small></div>
+    <div class="phase" id="phase">집중<small id="sub"></small></div>
     <div class="btns">
      <button class="go" id="go">시작</button>
-     <button id="reset">처음으로</button>
-     <button id="plus">+1분</button>
-     <button id="focusBtn">집중 모드</button>
+     <button id="reset" data-i="reset">처음으로</button>
+     <button id="plus" data-i="plus1">+1분</button>
+     <button id="focusBtn" data-i="focusMode">집중 모드</button>
     </div>
     <div class="done" id="done" aria-live="polite"></div>
     <div>
-     <div class="lbl">집중 시간</div>
+     <div class="lbl" data-i="focusTime">집중 시간</div>
      <div class="settime">
-      <label><input type="number" id="inH" min="0" max="12" inputmode="numeric"> 시간</label>
-      <label><input type="number" id="inM" min="0" max="59" inputmode="numeric"> 분</label>
-      <button id="apply">적용</button>
+      <label><input type="number" id="inH" min="0" max="12" inputmode="numeric"> <span data-i="hours">시간</span></label>
+      <label><input type="number" id="inM" min="0" max="59" inputmode="numeric"> <span data-i="mins">분</span></label>
+      <button id="apply" data-i="apply">적용</button>
      </div>
      <div class="chips" id="presets"></div>
     </div>
     <div>
-     <div class="lbl">방식</div>
-     <div class="seg"><button id="mOnce">한 번</button><button id="mLoop">집중 + 휴식 반복</button></div>
+     <div class="lbl" data-i="mode">방식</div>
+     <div class="seg"><button id="mOnce" data-i="once">한 번</button><button id="mLoop" data-i="loop">집중 + 휴식 반복</button></div>
     </div>
     <div class="loopset" id="loopset">
-     <div><div class="lbl">휴식</div><div class="step"><button data-k="breakMin" data-d="-1" aria-label="휴식 줄이기">−</button><span id="vBreak"></span><button data-k="breakMin" data-d="1" aria-label="휴식 늘리기">+</button></div></div>
-     <div><div class="lbl">반복 횟수</div><div class="step"><button data-k="rounds" data-d="-1" aria-label="횟수 줄이기">−</button><span id="vRounds"></span><button data-k="rounds" data-d="1" aria-label="횟수 늘리기">+</button></div></div>
+     <div><div class="lbl" data-i="breakLbl">휴식</div><div class="step"><button data-k="breakMin" data-d="-1" aria-label="−">−</button><span id="vBreak"></span><button data-k="breakMin" data-d="1" aria-label="+">+</button></div></div>
+     <div><div class="lbl" data-i="roundsLbl">반복 횟수</div><div class="step"><button data-k="rounds" data-d="-1" aria-label="−">−</button><span id="vRounds"></span><button data-k="rounds" data-d="1" aria-label="+">+</button></div></div>
     </div>
     <div>
-     <div class="lbl">집중 색</div>
+     <div class="lbl" data-i="color">집중 색</div>
      <div class="chips" id="colors"></div>
     </div>
     <div class="toggles">
-     <label><input type="checkbox" id="nums"> 남은 시간 숫자로 보기</label>
-     <label><input type="checkbox" id="snd"> 끝나면 소리</label>
+     <label><input type="checkbox" id="nums"> <span data-i="nums">남은 시간 숫자로 보기</span></label>
+     <label><input type="checkbox" id="snd"> <span data-i="snd">끝나면 소리</span></label>
     </div>
    </div>
   </div>
@@ -122,54 +129,96 @@ button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{
 
 <style>
 .stats{border-top:1px solid var(--line)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
-.stats .breath{max-width:520px;margin:0 auto}
-.today{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.today b{font-size:clamp(30px,4vw,44px);line-height:1;font-variant-numeric:tabular-nums}
-.bar{height:12px;border-radius:99px;background:var(--face);overflow:hidden;margin-bottom:18px}
-.bar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .4s}
-.goal{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:20px;flex-wrap:wrap}
-.goal input{width:86px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
-.week{display:grid;gap:6px}
-.wr{display:grid;grid-template-columns:64px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
-.wr .t{height:10px;border-radius:99px;background:var(--face);overflow:hidden}
-.wr .t i{display:block;height:100%;background:var(--c);opacity:.85}
-.wr.now{font-weight:600}
-.wr span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.breath{background:var(--face);border-radius:20px;padding:22px;display:grid;gap:14px;justify-items:center;text-align:center}
+.breath{background:var(--face);border-radius:20px;padding:22px;display:grid;gap:14px;justify-items:center;text-align:center;max-width:520px;margin:0 auto}
 .bc{width:180px;height:180px;display:grid;place-items:center;position:relative}
 .bc i{position:absolute;inset:0;border-radius:50%;background:var(--brk);opacity:.25;transform:scale(.45);transition:transform 4s ease-in-out}
 .bc span{position:relative;font-weight:600;font-size:18px}
-@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band stats">
  <div class="wrap">
   <div class="breath">
-   <h2 style="font-size:22px">1분 호흡</h2>
-   <div class="bc"><i id="bcI"></i><span id="bcT">준비</span></div>
-   <div class="muted" style="font-size:14px">4초 들이쉬고 · 4초 멈추고 · 6초 내쉬기, 4번</div>
-   <button id="bGo">호흡 시작</button>
+   <h2 style="font-size:22px" data-i="breath">1분 호흡</h2>
+   <div class="bc"><i id="bcI"></i><span id="bcT" data-i="bReady">준비</span></div>
+   <div class="muted" style="font-size:14px" data-i="bDesc">4초 들이쉬고 · 4초 멈추고 · 6초 내쉬기, 4번</div>
+   <button id="bGo" data-i="bStart">호흡 시작</button>
   </div>
  </div>
 </section>
+</div>
 
 <style>
-#rec,#fr{position:fixed;inset:0;z-index:8;display:none;background:rgb(0 0 0 / .35);padding:16px;overflow:auto}
-body.rec #rec,body.fro #fr{display:grid;place-items:start center}
-.sheet{background:var(--bg);color:var(--ink);border-radius:20px;width:min(680px,100%);margin-top:min(8vh,64px);padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px rgb(0 0 0 / .25)}
+#side{position:sticky;top:0;height:100vh;overflow:auto;border-left:1px solid var(--line);background:var(--side);padding:24px 20px 32px;display:flex;flex-direction:column;gap:14px}
+#side>*{flex-shrink:0}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh h2{font-size:20px}
+.sh .live{font-size:14px;color:#1f9d5a;font-weight:600}
+#sideClose{display:none}
+.gcards{display:grid;gap:8px}
+.gcard{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--face);border-radius:16px;padding:10px 12px}
+.gring{position:relative;width:56px;height:56px}
+.gring svg{position:absolute;inset:0;width:100%;height:100%}
+.gring span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.gcard small{display:block;color:var(--muted);font-size:13px}
+.gcard b{display:block;font-size:18px;line-height:1.25;white-space:nowrap}
+.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
+.me{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.me input{flex:1;min-width:120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.me .em{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;align-self:start}
+.tabs button{border:0;border-radius:0;background:transparent}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fl{display:grid;gap:6px}
+.frow{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--face)}
+.frow.mine{outline:2px solid var(--c);outline-offset:-2px}
+.frow .rk{font-weight:600;text-align:center;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.medal{width:32px;height:36px;display:block}
+.frow .av{position:relative;width:44px;height:44px}
+.frow .av svg{position:absolute;inset:0;width:100%;height:100%}
+.frow .av i{position:absolute;inset:9px;border-radius:50%}
+.frow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .st{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#1f9d5a;flex:none;animation:blink 1.6s ease-in-out infinite}
+.dot.brk{background:var(--brk)}
+.frow .tm{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;font-size:15px}
+.frow .tm small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.fmsg{padding:14px;border-radius:12px;background:var(--face);font-size:14.5px}
+.note{font-size:12.5px;margin:0}
+#scrim{display:none}
+@media(max-width:1100px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ #side{position:fixed;right:0;top:0;width:min(400px,92vw);z-index:7;transform:translateX(105%);transition:transform .25s ease;box-shadow:-20px 0 60px rgb(0 0 0 / .2)}
+ body.so #side{transform:none}
+ body.so #scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0 / .35);z-index:6}
+ #sideBtn{display:inline-flex;align-items:center}#sideClose{display:inline-flex;align-items:center}
+}
+</style>
+<aside id="side" aria-labelledby="sgTitle">
+ <div class="sh"><h2 id="sgTitle" data-i="myGoals">내 목표</h2><button id="sideClose" data-i="close">닫기</button></div>
+ <div class="gcards">
+  <div class="gcard"><div class="gring" id="sgDay"></div><div><small data-i="today">오늘</small><b id="sgDayT"></b><small id="sgDayG"></small></div></div>
+  <div class="gcard"><div class="gring" id="sgWeek"></div><div><small data-i="thisWeek">이번 주</small><b id="sgWeekT"></b><small id="sgWeekG"></small></div></div>
+  <div class="gcard"><div class="gring" id="sgMonth"></div><div><small data-i="thisMonth">이번 달</small><b id="sgMonthT"></b><small id="sgMonthG"></small></div></div>
+ </div>
+ <button id="openCal" data-i="openCal">달력 보기 · 목표 설정</button>
+ <hr class="sep">
+ <div class="sh"><h2 data-i="friends">친구들</h2><span class="live" id="frLive"></span></div>
+ <div class="me" id="authBox"></div>
+ <div class="me" id="meRow" style="display:none"><label for="nick" data-i="nick">내 닉네임</label><input id="nick" maxlength="16" data-ip="nickPh"><button id="nickSave" data-i="save">저장</button></div>
+ <div class="tabs"><button id="tbDay" aria-pressed="true" data-i="today">오늘</button><button id="tbWeek" aria-pressed="false" data-i="thisWeek">이번 주</button></div>
+ <div class="fl" id="fl"></div>
+ <p class="muted note" data-i="privacy"></p>
+</aside>
+<div id="scrim"></div>
+</div>
+
+<style>
+#rec{position:fixed;inset:0;z-index:8;display:none;background:rgb(0 0 0 / .35);padding:16px;overflow:auto}
+body.rec #rec{display:grid;place-items:start center}
+.sheet{background:var(--bg);color:var(--ink);border-radius:20px;width:min(700px,100%);margin-top:min(6vh,48px);padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px rgb(0 0 0 / .25)}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .sheet-h h2{font-size:24px}
-</style>
-<style>
-.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.sumc{display:flex;align-items:center;gap:14px;background:var(--face);border-radius:16px;padding:14px}
-.big{position:relative;width:84px;height:84px;flex:none}
-.big svg,.ring svg{position:absolute;inset:0;width:100%;height:100%}
-.big span{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
-.sumc b{display:block;font-size:20px;line-height:1.2;white-space:nowrap}
-.sumc small{color:var(--muted);font-size:13px}
 .goals{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:20px;font-size:15px}
-.goals label{display:flex;align-items:center;gap:6px}
+.goals label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .goals input{width:64px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);text-align:right}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calh b{font-size:18px}
@@ -177,63 +226,28 @@ body.rec #rec,body.fro #fr{display:grid;place-items:start center}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr);gap:4px;text-align:center}
 .cal .wd{font-size:12px;color:var(--muted);padding:4px 0}
 .ring{position:relative;aspect-ratio:1;max-width:56px;width:100%;margin:0 auto;border:0;background:none;padding:0;min-height:0;border-radius:50%;cursor:pointer;display:block}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-variant-numeric:tabular-nums}
 .ring.today span{font-weight:700}
 .ring.full span{color:#fff;font-weight:600}
 .ring.fut{opacity:.35;cursor:default}
 .ring.sel{outline:2px solid var(--ink);outline-offset:1px}
 .wk{border-left:1px solid var(--line)}
-.wk .ring span{font-size:11px;color:var(--muted)}
+.wk .ring span{font-size:10px;color:var(--muted)}
 .detail{min-height:24px;margin:12px 0 4px;font-size:15px}
-@media(max-width:600px){.sum{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="rec" role="dialog" aria-modal="true" aria-labelledby="recTitle">
  <div class="sheet">
-  <div class="sheet-h"><h2 id="recTitle">공부 기록</h2><button id="recClose">닫기</button></div>
-  <div class="sum">
-   <div class="sumc"><div class="big" id="ringDay"></div><div><small>오늘</small><b id="tMin">0분</b><small id="tGoal"></small></div></div>
-   <div class="sumc"><div class="big" id="ringWeek"></div><div><small>이번 주 (월~일)</small><b id="wMin">0분</b><small id="wGoal"></small></div></div>
-  </div>
+  <div class="sheet-h"><h2 id="recTitle" data-i="calTitle">달력 · 목표 설정</h2><button id="recClose" data-i="close">닫기</button></div>
   <div class="goals">
-   <label>하루 목표 <input type="number" id="gdH" min="0" max="16"> 시간 <input type="number" id="gdM" min="0" max="59" step="5"> 분</label>
-   <label>주 목표 <input type="number" id="gwH" min="1" max="112"> 시간</label>
+   <label><span data-i="dayGoal">하루 목표</span> <input type="number" id="gdH" min="0" max="16"> <span data-i="hours">시간</span> <input type="number" id="gdM" min="0" max="59" step="5"> <span data-i="mins">분</span></label>
+   <label><span data-i="weekGoal">주 목표</span> <input type="number" id="gwH" min="1" max="112"> <span data-i="hours">시간</span></label>
+   <label><span data-i="monthGoal">월 목표</span> <input type="number" id="gmH" min="1" max="500"> <span data-i="hours">시간</span></label>
   </div>
-  <div class="calh"><button id="prevM" aria-label="이전 달">‹</button><b id="calT"></b><button id="nextM" aria-label="다음 달">›</button></div>
+  <div class="calh"><button id="prevM" aria-label="‹">‹</button><b id="calT"></b><button id="nextM" aria-label="›">›</button></div>
   <div class="cal" id="cal"></div>
   <div class="detail" id="detail"></div>
-  <p class="muted" style="font-size:13px">날짜를 둘러싼 원은 그날 목표를 얼마나 채웠는지, 오른쪽 '주' 칸의 원은 주 목표를 얼마나 채웠는지 보여줘요. 기록은 이 브라우저에만 저장돼요.</p>
- </div>
-</div>
-
-<style>
-.me{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;font-size:15px}
-.me input{flex:1;min-width:140px;max-width:240px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
-.tabs{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
-.tabs button{border:0;border-radius:0;background:transparent}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.fl{display:grid;gap:6px}
-.frow{display:grid;grid-template-columns:28px 48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--face)}
-.frow.mine{outline:2px solid var(--c);outline-offset:-2px}
-.frow .rk{font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
-.frow .av{position:relative;width:48px;height:48px}
-.frow .av svg{position:absolute;inset:0;width:100%;height:100%}
-.frow .av i{position:absolute;inset:9px;border-radius:50%}
-.frow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.frow .st{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:#1f9d5a;flex:none;animation:blink 1.6s ease-in-out infinite}
-.dot.brk{background:var(--brk)}
-.frow .tm{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
-.frow .tm small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.fmsg{padding:14px;border-radius:12px;background:var(--face);font-size:15px}
-</style>
-<div id="fr" role="dialog" aria-modal="true" aria-labelledby="frTitle">
- <div class="sheet">
-  <div class="sheet-h"><h2 id="frTitle">친구들의 공부</h2><button id="frClose">닫기</button></div>
-  <div class="me" id="authBox"></div>
-  <div class="me" id="meRow" style="display:none"><label for="nick">내 닉네임</label><input id="nick" maxlength="16" placeholder="친구들에게 보일 이름"><button id="nickSave">저장</button></div>
-  <div class="tabs"><button id="tbDay" aria-pressed="true">오늘</button><button id="tbWeek" aria-pressed="false">이번 주</button></div>
-  <div class="fl" id="fl"><div class="fmsg">불러오는 중…</div></div>
-  <p class="muted" style="font-size:13px;margin-bottom:0">로그인한 친구들에게 보이는 것: 닉네임, 날짜별 공부 시간, 목표, 지금 공부 중인지. Google 이메일은 다른 사람에게 보이지 않아요.</p>
+  <p class="muted note" data-i="calNote"></p>
  </div>
 </div>
 
@@ -244,25 +258,43 @@ body.fm #ov{display:grid}
 #ov button{position:fixed;top:16px;right:16px}
 #ov .ot{position:fixed;bottom:20px;left:0;right:0;text-align:center;font-size:18px}
 </style>
-<div id="ov"><svg id="dial2" viewBox="-8 -12 416 420" aria-hidden="true"></svg><button id="exitF">나가기 (Esc)</button><div class="ot muted" id="ovT"></div></div>
+<div id="ov"><svg id="dial2" viewBox="-8 -12 416 420" aria-hidden="true"></svg><button id="exitF" data-i="exit">나가기 (Esc)</button><div class="ot muted" id="ovT"></div></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
+// ---------- 언어 ----------
+const L={
+ko:{title:'컬러 집중 타이머',record:'공부 기록',sideBtn:'친구·목표',focus:'집중',brk:'휴식',ready:'준비됐어요',running:'진행 중',paused:'잠깐 멈춤',setTime:'시간을 맞춰 주세요',roundOf:'{r} / {n}회차',start:'시작',pause:'멈춤',resume:'계속',reset:'처음으로',plus1:'+1분',focusMode:'집중 모드',focusTime:'집중 시간',hours:'시간',mins:'분',apply:'적용',mode:'방식',once:'한 번',loop:'집중 + 휴식 반복',breakLbl:'휴식',roundsLbl:'반복 횟수',timesN:'{n}번',color:'집중 색',nums:'남은 시간 숫자로 보기',snd:'끝나면 소리',doneAll:'{n}회차 모두 끝! 수고했어요.',doneFocus:'집중 끝, 휴식 시간이에요.',doneBreak:'다시 집중할 시간이에요.',doneOnce:'시간이 다 됐어요.',remainA:'남은 시간 약 {t}',breath:'1분 호흡',bReady:'준비',bIn:'들이쉬기',bHold:'멈추기',bOut:'내쉬기',bDone:'잘했어요',bDesc:'4초 들이쉬고 · 4초 멈추고 · 6초 내쉬기, 4번',bStart:'호흡 시작',bStop:'그만하기',exit:'나가기 (Esc)',close:'닫기',myGoals:'내 목표',today:'오늘',thisWeek:'이번 주',thisMonth:'이번 달',ofGoal:'목표 {g} · {p}%',openCal:'달력 보기 · 목표 설정',calTitle:'달력 · 목표 설정',friends:'친구들',liveN:'{n}명 공부 중',nick:'내 닉네임',nickPh:'친구들에게 보일 이름',save:'저장',saved:'저장됨',login:'Google로 로그인',logout:'로그아웃',loginFail:'로그인하지 못했어요. 팝업 차단을 풀고 다시 눌러 주세요.',nocfg:'아직 서버가 연결되지 않았어요. 타이머와 내 기록은 지금도 쓸 수 있어요.',signedout:'Google로 로그인하면 내 공부 시간이 자동으로 저장되고, 친구들의 공부 현황을 볼 수 있어요.',loading:'불러오는 중…',loadErr:'친구 기록을 불러오지 못했어요. 잠시 후 다시 열어 보세요.',empty:'아직 아무도 기록하지 않았어요.',studying:'공부 중',resting:'휴식 중',lastRec:'마지막 기록 {t}',me:' (나)',friend:'친구',goalShort:'목표 {g}',privacy:'로그인한 친구들에게 보이는 것: 닉네임, 날짜별 공부 시간, 목표, 지금 공부 중인지. Google 이메일은 보이지 않아요.',agoNow:'방금',agoM:'{n}분 전',agoH:'{n}시간 전',agoD:'{n}일 전',dayGoal:'하루 목표',weekGoal:'주 목표',monthGoal:'월 목표',calNote:'날짜를 둘러싼 원은 그날 목표를, 오른쪽 \'주\' 칸의 원은 주 목표를 얼마나 채웠는지 보여줘요.',wk:'주',wd:['월','화','수','목','금','토','일'],detailDay:'{d} · {t} 공부 / 목표 {g} ({p}%)',detailWeek:'{a} ~ {b} 주 · {t} 공부 / 목표 {g} ({p}%)',h_m:'{h}시간 {m}분',h_only:'{h}시간',m_only:'{m}분',color_n:'색 {n}'},
+en:{title:'Color Focus Timer',record:'Study log',sideBtn:'Friends & goals',focus:'Focus',brk:'Break',ready:'Ready',running:'Running',paused:'Paused',setTime:'Set a time',roundOf:'Round {r} of {n}',start:'Start',pause:'Pause',resume:'Resume',reset:'Reset',plus1:'+1 min',focusMode:'Focus mode',focusTime:'Focus time',hours:'h',mins:'min',apply:'Apply',mode:'Mode',once:'Once',loop:'Focus + break cycles',breakLbl:'Break',roundsLbl:'Rounds',timesN:'{n}×',color:'Focus color',nums:'Show time left',snd:'Sound at the end',doneAll:'All {n} rounds done. Nice work!',doneFocus:'Focus done — time for a break.',doneBreak:'Back to focus.',doneOnce:'Time\'s up.',remainA:'About {t} left',breath:'1-minute breathing',bReady:'Ready',bIn:'Breathe in',bHold:'Hold',bOut:'Breathe out',bDone:'Well done',bDesc:'In 4s · hold 4s · out 6s, 4 times',bStart:'Start breathing',bStop:'Stop',exit:'Exit (Esc)',close:'Close',myGoals:'My goals',today:'Today',thisWeek:'This week',thisMonth:'This month',ofGoal:'Goal {g} · {p}%',openCal:'Calendar & goal settings',calTitle:'Calendar & goals',friends:'Friends',liveN:'{n} studying',nick:'Nickname',nickPh:'Name your friends will see',save:'Save',saved:'Saved',login:'Sign in with Google',logout:'Sign out',loginFail:'Couldn\'t sign in. Allow pop-ups and try again.',nocfg:'The server isn\'t connected yet. The timer and your own log still work.',signedout:'Sign in with Google to save your study time automatically and see how your friends are doing.',loading:'Loading…',loadErr:'Couldn\'t load your friends\' records. Try again in a moment.',empty:'No one has logged any time yet.',studying:'Studying',resting:'On a break',lastRec:'Last active {t}',me:' (you)',friend:'Friend',goalShort:'Goal {g}',privacy:'Signed-in friends can see: your nickname, daily study time, goals, and whether you\'re studying now. Your Google email stays hidden.',agoNow:'just now',agoM:'{n}m ago',agoH:'{n}h ago',agoD:'{n}d ago',dayGoal:'Daily goal',weekGoal:'Weekly goal',monthGoal:'Monthly goal',calNote:'The ring around each date shows how much of that day\'s goal you reached; the rings in the Wk column show the weekly goal.',wk:'Wk',wd:['Mo','Tu','We','Th','Fr','Sa','Su'],detailDay:'{d} · studied {t} / goal {g} ({p}%)',detailWeek:'Week of {a}–{b} · studied {t} / goal {g} ({p}%)',h_m:'{h}h {m}m',h_only:'{h}h',m_only:'{m}m',color_n:'Color {n}'},
+ja:{title:'カラー集中タイマー',record:'学習記録',sideBtn:'友達・目標',focus:'集中',brk:'休憩',ready:'準備OK',running:'進行中',paused:'一時停止中',setTime:'時間を設定してください',roundOf:'{r} / {n}回目',start:'スタート',pause:'一時停止',resume:'再開',reset:'リセット',plus1:'+1分',focusMode:'集中モード',focusTime:'集中時間',hours:'時間',mins:'分',apply:'適用',mode:'モード',once:'1回',loop:'集中＋休憩の繰り返し',breakLbl:'休憩',roundsLbl:'繰り返し回数',timesN:'{n}回',color:'集中カラー',nums:'残り時間を数字で表示',snd:'終了時に音を鳴らす',doneAll:'{n}回すべて完了！お疲れさまでした。',doneFocus:'集中終了、休憩の時間です。',doneBreak:'また集中する時間です。',doneOnce:'時間になりました。',remainA:'残り約{t}',breath:'1分間の呼吸',bReady:'準備',bIn:'吸って',bHold:'止めて',bOut:'吐いて',bDone:'よくできました',bDesc:'4秒吸って・4秒止めて・6秒吐く、4回',bStart:'呼吸を始める',bStop:'やめる',exit:'終了 (Esc)',close:'閉じる',myGoals:'自分の目標',today:'今日',thisWeek:'今週',thisMonth:'今月',ofGoal:'目標 {g} · {p}%',openCal:'カレンダー・目標設定',calTitle:'カレンダー・目標設定',friends:'友達',liveN:'{n}人が勉強中',nick:'ニックネーム',nickPh:'友達に表示される名前',save:'保存',saved:'保存しました',login:'Googleでログイン',logout:'ログアウト',loginFail:'ログインできませんでした。ポップアップのブロックを解除してもう一度お試しください。',nocfg:'サーバーにまだ接続されていません。タイマーと自分の記録はそのまま使えます。',signedout:'Googleでログインすると、勉強時間が自動で保存され、友達の勉強状況を見られます。',loading:'読み込み中…',loadErr:'友達の記録を読み込めませんでした。少ししてからもう一度開いてください。',empty:'まだ誰も記録していません。',studying:'勉強中',resting:'休憩中',lastRec:'最終記録 {t}',me:'（自分）',friend:'友達',goalShort:'目標 {g}',privacy:'ログインした友達に見えるもの：ニックネーム、日ごとの勉強時間、目標、今勉強中かどうか。Googleのメールアドレスは表示されません。',agoNow:'たった今',agoM:'{n}分前',agoH:'{n}時間前',agoD:'{n}日前',dayGoal:'1日の目標',weekGoal:'週の目標',monthGoal:'月の目標',calNote:'日付を囲む円はその日の目標の達成度を、右の「週」の円は週の目標の達成度を表します。',wk:'週',wd:['月','火','水','木','金','土','日'],detailDay:'{d} · {t}勉強 / 目標 {g}（{p}%）',detailWeek:'{a}〜{b}の週 · {t}勉強 / 目標 {g}（{p}%）',h_m:'{h}時間{m}分',h_only:'{h}時間',m_only:'{m}分',color_n:'カラー {n}'}
+};
 const COLORS=['#ef4b3f','#f29e1f','#8a5cf6','#1f9d8b','#e0457b'];
 const PRESETS=[25,50,90,120,150,180];
 const MAXMIN=720;
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const S=Object.assign({mode:'loop',focusMin:50,breakMin:10,rounds:4,color:COLORS[0],goal:180,weekGoal:900,nums:false,snd:true},load('ct.settings',{}));
+const navLang=(navigator.language||'ko').slice(0,2);
+const S=Object.assign({mode:'loop',focusMin:50,breakMin:10,rounds:4,color:COLORS[0],goal:180,weekGoal:900,monthGoal:3600,nums:false,snd:true,lang:L[navLang]?navLang:'ko'},load('ct.settings',{}));
+if(!L[S.lang])S.lang='ko';
 const stats=load('ct.stats',{});
 const run={phase:'focus',round:1,dur:S.focusMin*60,rem:S.focusMin*60,endAt:0,running:false,last:0};
 let unsaved=0,actx=null;
 
+const t=(k,v={})=>{const s=(L[S.lang][k]??L.ko[k]??k);return typeof s==='string'?s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??''):s};
+const LOC={ko:'ko-KR',en:'en-US',ja:'ja-JP'};
+function applyI18n(){
+ document.documentElement.lang=S.lang;
+ document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
+ document.querySelectorAll('[data-ip]').forEach(el=>{el.placeholder=t(el.dataset.ip)});
+ $('lang').value=S.lang;
+}
+
 const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const p2=n=>String(n).padStart(2,'0');
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${p2(m)}:${p2(x)}`:`${m}:${p2(x)}`};
-const hm=min=>{const h=Math.floor(min/60),m=min%60;return h?(m?`${h}시간 ${m}분`:`${h}시간`):`${m}분`};
+const hm=min=>{min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return h?(m?t('h_m',{h,m}):t('h_only',{h})):t('m_only',{m})};
+const pct=(a,b)=>Math.round(a/Math.max(1,b)*100);
 const pt=(a,r)=>[200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)];
 function wedge(a0,a1,r){
  if(a1-a0<=0.05)return '';
@@ -285,28 +317,27 @@ function drawDial(svg){
 }
 function render(){
  document.documentElement.style.setProperty('--c',S.color);
- drawDial($('dial'),false);
- if(document.body.classList.contains('fm'))drawDial($('dial2'),true);
- $('dial').setAttribute('aria-label',`남은 시간 약 ${hm(Math.ceil(run.rem/60))}`);
- const f=run.phase==='focus';
- const name=f?'집중':'휴식';
- const sub=S.mode==='loop'?`${run.round} / ${S.rounds}회차`:(run.running?'진행 중':run.rem>0?(run.rem<run.dur?'잠깐 멈춤':'준비됐어요'):'시간을 맞춰 주세요');
+ drawDial($('dial'));
+ if(document.body.classList.contains('fm'))drawDial($('dial2'));
+ $('dial').setAttribute('aria-label',t('remainA',{t:hm(Math.ceil(run.rem/60))}));
+ const f=run.phase==='focus',name=f?t('focus'):t('brk');
+ const sub=S.mode==='loop'?t('roundOf',{r:run.round,n:S.rounds}):(run.running?t('running'):run.rem>0?(run.rem<run.dur?t('paused'):t('ready')):t('setTime'));
  $('phase').firstChild.textContent=name;
- $('sub').textContent=S.mode==='loop'&&!run.running&&run.rem<run.dur?sub+' · 잠깐 멈춤':sub;
- $('go').textContent=run.running?'멈춤':(run.rem<run.dur&&run.rem>0?'계속':'시작');
+ $('sub').textContent=S.mode==='loop'&&!run.running&&run.rem<run.dur?sub+' · '+t('paused'):sub;
+ $('go').textContent=run.running?t('pause'):(run.rem<run.dur&&run.rem>0?t('resume'):t('start'));
  $('go').classList.toggle('brk',!f);
  $('readout').innerHTML=S.nums?`<b>${fmt(run.rem)}</b>`:'';
  $('ovT').textContent=`${name}${S.mode==='loop'?` · ${run.round}/${S.rounds}`:''}${S.nums?' · '+fmt(run.rem):''}`;
- document.title=run.running?`${name} ${S.nums?fmt(run.rem):''} · 컬러 타이머`:'컬러 집중 타이머';
+ document.title=run.running?`${name}${S.nums?' '+fmt(run.rem):''} · ${t('title')}`:t('title');
 }
 
 function renderSettings(){
  $('presets').innerHTML=PRESETS.map(m=>`<button data-m="${m}" aria-pressed="${S.focusMin===m}">${hm(m)}</button>`).join('');
  if(document.activeElement!==$('inH')&&document.activeElement!==$('inM')){$('inH').value=Math.floor(S.focusMin/60);$('inM').value=S.focusMin%60}
- $('colors').innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${S.color===c}" aria-label="색 ${c}"></button>`).join('');
+ $('colors').innerHTML=COLORS.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${S.color===c}" aria-label="${t('color_n',{n:i+1})}"></button>`).join('');
  $('mOnce').setAttribute('aria-pressed',S.mode==='once');$('mLoop').setAttribute('aria-pressed',S.mode==='loop');
  $('loopset').style.display=S.mode==='loop'?'flex':'none';
- $('vBreak').textContent=S.breakMin+'분';$('vRounds').textContent=S.rounds+'번';
+ $('vBreak').textContent=hm(S.breakMin);$('vRounds').textContent=t('timesN',{n:S.rounds});
  $('nums').checked=S.nums;$('snd').checked=S.snd;
  save('ct.settings',S);
 }
@@ -317,20 +348,29 @@ function ringSvg(frac,sw,col){
 }
 const minOf=d=>Math.floor((stats[dayKey(d)]||0)/60);
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const weekMin=m=>{let t=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);t+=minOf(d)}return t};
+const weekMin=m=>{let s=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);s+=minOf(d)}return s};
+const monthMin=(y,mo)=>{let s=0;const n=new Date(y,mo+1,0).getDate();for(let i=1;i<=n;i++)s+=minOf(new Date(y,mo,i));return s};
+const mdFmt=d=>new Intl.DateTimeFormat(LOC[S.lang],{month:'short',day:'numeric'}).format(d);
 let calY=new Date().getFullYear(),calM=new Date().getMonth(),selKey=null;
+
+function goalCard(id,done,goal,col){
+ const f=done/Math.max(1,goal);
+ $(id).innerHTML=ringSvg(f,4,col)+`<span>${Math.min(999,pct(done,goal))}%</span>`;
+ $(id+'T').textContent=hm(done);
+ $(id+'G').textContent=t('goalShort',{g:hm(goal)});
+}
 function renderStats(){
- const now=new Date(),todayMin=minOf(now),wm=weekMin(monday(now)),wg=S.weekGoal;
+ const now=new Date(),todayMin=minOf(now),wm=weekMin(monday(now)),mm=monthMin(now.getFullYear(),now.getMonth());
  $('recMin').textContent=hm(todayMin);
- $('tMin').textContent=hm(todayMin);$('tGoal').textContent=`목표 ${hm(S.goal)} · ${Math.round(todayMin/S.goal*100)}%`;
- $('wMin').textContent=hm(wm);$('wGoal').textContent=`목표 ${hm(wg)} · ${Math.round(wm/wg*100)}%`;
- $('ringDay').innerHTML=ringSvg(todayMin/S.goal,4,S.color)+`<span>${Math.min(999,Math.round(todayMin/S.goal*100))}%</span>`;
- $('ringWeek').innerHTML=ringSvg(wm/wg,4,'var(--brk)')+`<span>${Math.min(999,Math.round(wm/wg*100))}%</span>`;
- if(document.activeElement&&!['gdH','gdM','gwH'].includes(document.activeElement.id)){$('gdH').value=Math.floor(S.goal/60);$('gdM').value=S.goal%60;$('gwH').value=Math.round(wg/60)}
+ goalCard('sgDay',todayMin,S.goal,S.color);
+ goalCard('sgWeek',wm,S.weekGoal,'var(--brk)');
+ goalCard('sgMonth',mm,S.monthGoal,'var(--mon)');
+ if(document.activeElement&&!['gdH','gdM','gwH','gmH'].includes(document.activeElement.id)){$('gdH').value=Math.floor(S.goal/60);$('gdM').value=S.goal%60;$('gwH').value=Math.round(S.weekGoal/60);$('gmH').value=Math.round(S.monthGoal/60)}
+ if(!document.body.classList.contains('rec'))return;
  // 달력
- $('calT').textContent=`${calY}년 ${calM+1}월`;
+ $('calT').textContent=new Intl.DateTimeFormat(LOC[S.lang],{year:'numeric',month:'long'}).format(new Date(calY,calM,1));
  const first=new Date(calY,calM,1),start=monday(first),todayK=dayKey(now);
- let h='월화수목금토일'.split('').map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="wd">주</div>';
+ let h=t('wd').map(w=>`<div class="wd">${w}</div>`).join('')+`<div class="wd">${t('wk')}</div>`;
  for(let w=0;w<6;w++){
   const ws=new Date(start);ws.setDate(start.getDate()+w*7);
   if(w>0&&ws.getMonth()!==calM&&ws>first)break;
@@ -338,10 +378,10 @@ function renderStats(){
    const d=new Date(ws);d.setDate(ws.getDate()+i);
    if(d.getMonth()!==calM){h+='<div></div>';continue}
    const k=dayKey(d),m=minOf(d),fut=d>now&&k!==todayK,f=m/S.goal;
-   h+=`<div><button class="ring${k===todayK?' today':''}${f>=1?' full':''}${fut?' fut':''}${k===selKey?' sel':''}" data-k="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 ${hm(m)}">${ringSvg(fut?0:f,3.5,S.color)}<span>${d.getDate()}</span></button></div>`;
+   h+=`<div><button class="ring${k===todayK?' today':''}${f>=1?' full':''}${fut?' fut':''}${k===selKey?' sel':''}" data-k="${k}" aria-label="${mdFmt(d)} ${hm(m)}">${ringSvg(fut?0:f,3.5,S.color)}<span>${d.getDate()}</span></button></div>`;
   }
-  const wmn=weekMin(ws),wf=wmn/wg,fut=ws>now;
-  h+=`<div class="wk"><button class="ring${fut?' fut':''}${wf>=1?' full':''}" data-w="${dayKey(ws)}" aria-label="주 ${hm(wmn)}">${ringSvg(fut?0:wf,3.5,'var(--brk)')}<span>${fut?'':Math.round(Math.min(wf,9.99)*100)+'%'}</span></button></div>`;
+  const wmn=weekMin(ws),wf=wmn/S.weekGoal,fut=ws>now;
+  h+=`<div class="wk"><button class="ring${fut?' fut':''}${wf>=1?' full':''}" data-w="${dayKey(ws)}" aria-label="${t('wk')} ${hm(wmn)}">${ringSvg(fut?0:wf,3.5,'var(--brk)')}<span>${fut?'':Math.round(Math.min(wf,9.99)*100)+'%'}</span></button></div>`;
  }
  $('cal').innerHTML=h;
 }
@@ -349,10 +389,10 @@ function showDetail(btn){
  if(btn.dataset.k){
   const [y,mo,da]=btn.dataset.k.split('-').map(Number),d=new Date(y,mo-1,da),m=minOf(d);
   selKey=btn.dataset.k;renderStats();
-  $('detail').textContent=`${mo}월 ${da}일 · ${hm(m)} 공부 / 목표 ${hm(S.goal)} (${Math.round(m/S.goal*100)}%)`;
+  $('detail').textContent=t('detailDay',{d:mdFmt(d),t:hm(m),g:hm(S.goal),p:pct(m,S.goal)});
  }else if(btn.dataset.w){
   const [y,mo,da]=btn.dataset.w.split('-').map(Number),ws=new Date(y,mo-1,da),we=new Date(ws);we.setDate(ws.getDate()+6);const m=weekMin(ws);
-  $('detail').textContent=`${mo}/${da} ~ ${we.getMonth()+1}/${we.getDate()} 주 · ${hm(m)} 공부 / 목표 ${hm(S.weekGoal)} (${Math.round(m/S.weekGoal*100)}%)`;
+  $('detail').textContent=t('detailWeek',{a:mdFmt(ws),b:mdFmt(we),t:hm(m),g:hm(S.weekGoal),p:pct(m,S.weekGoal)});
  }
 }
 
@@ -361,23 +401,23 @@ function commit(force){
  if(!force&&unsaved<5)return;
  const k=dayKey(new Date());stats[k]=(stats[k]||0)+unsaved;unsaved=0;save('ct.stats',stats);renderStats();
 }
-
 function chime(){
  if(!S.snd||!actx)return;
- try{[0,.35,.7].forEach((t,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?880:660;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}
+ try{[0,.35,.7].forEach((x,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?880:660;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+x;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}
 }
-
+let doneKey='',doneVars={};
+const setDone=(k,v={})=>{doneKey=k;doneVars=v;$('done').textContent=k?t(k,v):''};
 function setPhase(p){run.phase=p;run.dur=run.rem=(p==='focus'?S.focusMin:S.breakMin)*60}
-function start(){if(run.rem<=0)return;run.running=true;run.endAt=Date.now()+run.rem*1000;run.last=Date.now();$('done').textContent=''}
+function start(){if(run.rem<=0)return;run.running=true;run.endAt=Date.now()+run.rem*1000;run.last=Date.now();setDone('')}
 function pause(){tick();run.running=false;commit(true)}
 function finish(){
  run.rem=0;run.running=false;commit(true);chime();
  if(S.mode==='loop'){
   if(run.phase==='focus'){
-   if(run.round>=S.rounds){$('done').textContent=`${S.rounds}회차 모두 끝! 수고했어요.`;run.round=1;setPhase('focus');render();return}
-   setPhase('break');$('done').textContent='집중 끝, 휴식 시간이에요.';start();
-  }else{run.round++;setPhase('focus');$('done').textContent='다시 집중할 시간이에요.';start()}
- }else{$('done').textContent='시간이 다 됐어요.';run.dur=S.focusMin*60}
+   if(run.round>=S.rounds){run.round=1;setPhase('focus');setDone('doneAll',{n:S.rounds});render();return}
+   setPhase('break');start();setDone('doneFocus');
+  }else{run.round++;setPhase('focus');start();setDone('doneBreak')}
+ }else{setDone('doneOnce');run.dur=S.focusMin*60}
  render();
 }
 function tick(){
@@ -393,18 +433,15 @@ function tick(){
 
 function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function toggle(){unlockAudio();run.running?pause():(run.rem<=0?(setPhase(run.phase),start()):start());render()}
-function reset(){if(run.running)pause();run.round=1;setPhase('focus');$('done').textContent='';render()}
-
-// 시간 설정: 어떤 길이든 시작은 한 바퀴
+function reset(){if(run.running)pause();run.round=1;setPhase('focus');setDone('');render()}
 function setFocus(m){
  m=Math.max(1,Math.min(MAXMIN,Math.round(m)||0));
  if(run.running){tick();run.running=false;commit(true)}
  S.focusMin=m;run.phase='focus';run.round=1;setPhase('focus');
- $('done').textContent='';renderSettings();render();
+ setDone('');renderSettings();render();
 }
 $('apply').onclick=()=>setFocus((+$('inH').value||0)*60+(+$('inM').value||0));
 ['inH','inM'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('apply').click()}));
-
 $('go').onclick=toggle;
 $('reset').onclick=reset;
 $('plus').onclick=()=>{if(run.rem>=MAXMIN*60)return;run.rem+=60;run.dur+=60;if(run.running)run.endAt=Date.now()+run.rem*1000;render()};
@@ -415,42 +452,51 @@ $('mLoop').onclick=()=>{S.mode='loop';renderSettings();render()};
 $('loopset').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,lim=k==='breakMin'?[1,60]:[1,12];S[k]=Math.max(lim[0],Math.min(lim[1],S[k]+ +b.dataset.d));if(run.round>S.rounds)run.round=S.rounds;renderSettings();if(k==='breakMin'&&run.phase==='break'&&!run.running&&run.rem===run.dur)setPhase('break');render()};
 $('nums').onchange=()=>{S.nums=$('nums').checked;renderSettings();render()};
 $('snd').onchange=()=>{S.snd=$('snd').checked;unlockAudio();renderSettings()};
-function setGoals(){const d=(+$('gdH').value||0)*60+(+$('gdM').value||0),w=Math.round((+$('gwH').value||0)*60);if(d>=10&&d<=960)S.goal=d;if(w>=60)S.weekGoal=w;renderSettings();renderStats();push()}
-['gdH','gdM','gwH'].forEach(id=>$(id).addEventListener('change',setGoals));
+function setGoals(){
+ const d=(+$('gdH').value||0)*60+(+$('gdM').value||0),w=Math.round((+$('gwH').value||0)*60),mo=Math.round((+$('gmH').value||0)*60);
+ if(d>=10&&d<=960)S.goal=d;if(w>=60)S.weekGoal=w;if(mo>=60)S.monthGoal=mo;
+ renderSettings();renderStats();push();
+}
+['gdH','gdM','gwH','gmH'].forEach(id=>$(id).addEventListener('change',setGoals));
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('fut'))showDetail(b)};
 $('prevM').onclick=()=>{if(--calM<0){calM=11;calY--}renderStats()};
 $('nextM').onclick=()=>{if(++calM>11){calM=0;calY++}renderStats()};
+$('lang').onchange=()=>{S.lang=$('lang').value;renderSettings();applyI18n();bReset();setDone(doneKey,doneVars);$('detail').textContent='';render();renderStats();renderFriends()};
 
 function enterFocus(){document.body.classList.add('fm');render();try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function exitFocus(){document.body.classList.remove('fm');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
-$('focusBtn').onclick=enterFocus;
-function openRec(){commit(true);renderStats();document.body.classList.add('rec');$('recClose').focus()}
-function closeRec(){document.body.classList.remove('rec');$('recBtn').focus()}
-$('recBtn').onclick=openRec;$('recClose').onclick=closeRec;
-$('rec').addEventListener('click',e=>{if(e.target===$('rec'))closeRec()});$('exitF').onclick=exitFocus;
+$('focusBtn').onclick=enterFocus;$('exitF').onclick=exitFocus;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fm')});
+let recFrom=null;
+function openRec(e){recFrom=e&&e.currentTarget||null;commit(true);document.body.classList.add('rec');renderStats();$('recClose').focus()}
+function closeRec(){document.body.classList.remove('rec');if(recFrom)recFrom.focus()}
+$('recBtn').onclick=openRec;$('openCal').onclick=openRec;$('recClose').onclick=closeRec;
+$('rec').addEventListener('click',e=>{if(e.target===$('rec'))closeRec()});
+function openSide(){document.body.classList.add('so');$('sideClose').focus()}
+function closeSide(){document.body.classList.remove('so');$('sideBtn').focus()}
+$('sideBtn').onclick=openSide;$('sideClose').onclick=closeSide;$('scrim').onclick=closeSide;
 document.addEventListener('keydown',e=>{
- if(e.target.matches('input'))return;
- if(e.key==='Escape'){exitFocus();if(document.body.classList.contains('rec'))closeRec();if(document.body.classList.contains('fro'))closeFr()}
+ if(e.key==='Escape'){if(document.body.classList.contains('rec'))closeRec();else if(document.body.classList.contains('so'))closeSide();else exitFocus();return}
+ if(e.target.matches('input,select'))return;
  if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
 });
 window.addEventListener('pagehide',()=>{commit(true);push()});
 
 // 호흡
 let bTimer=null;
+function bReset(){if(bTimer){clearTimeout(bTimer);bTimer=null}$('bcT').textContent=t('bReady');$('bcI').style.transform='scale(.45)';$('bGo').textContent=t('bStart')}
 $('bGo').onclick=()=>{
- if(bTimer){clearTimeout(bTimer);bTimer=null;$('bcT').textContent='준비';$('bcI').style.transform='scale(.45)';$('bGo').textContent='호흡 시작';return}
- const steps=[['들이쉬기',4,'scale(1)'],['멈추기',4,'scale(1)'],['내쉬기',6,'scale(.45)']];
- let i=0;$('bGo').textContent='그만하기';
+ if(bTimer){bReset();return}
+ const steps=[['bIn',4,'scale(1)'],['bHold',4,'scale(1)'],['bOut',6,'scale(.45)']];
+ let i=0;$('bGo').textContent=t('bStop');
  const next=()=>{
-  if(i>=12){bTimer=null;$('bcT').textContent='잘했어요';$('bGo').textContent='호흡 시작';return}
-  const[t,s,tr]=steps[i%3];$('bcT').textContent=t;$('bcI').style.transitionDuration=s+'s';$('bcI').style.transform=tr;i++;bTimer=setTimeout(next,s*1000);
+  if(i>=12){bTimer=null;$('bcT').textContent=t('bDone');$('bGo').textContent=t('bStart');return}
+  const[k,s,tr]=steps[i%3];$('bcT').textContent=t(k);$('bcI').style.transitionDuration=s+'s';$('bcI').style.transform=tr;i++;bTimer=setTimeout(next,s*1000);
  };next();
 };
 
-
 // ---------- 친구 공유 (Firebase) ----------
-let FB=null,ME=null,myRef=null,authUser=null,unsub=null,friends=[],pushing=false,again=false,lastPush=0,lastSig='',frState='loading',frTab='day';
+let FB=null,ME=null,myRef=null,authUser=null,unsub=null,friends=[],pushing=false,again=false,lastPush=0,lastSig='',frState='loading',frTab='day',frMsg='';
 const HEART=300000,LIVE_MS=420000;
 const trimDays=()=>{const lim=new Date();lim.setDate(lim.getDate()-62);const lk=dayKey(lim),o={};for(const k in stats)if(k>=lk)o[k]=Math.round(stats[k]);return o};
 function body(){return{nick:(S.nick||'').slice(0,16),color:S.color,goal:S.goal,weekGoal:S.weekGoal,days:trimDays(),live:{running:run.running,phase:run.phase,at:Date.now()},updatedAt:Date.now()}}
@@ -458,42 +504,48 @@ async function push(){
  if(!myRef)return;
  if(pushing){again=true;return}
  pushing=true;commit(true);lastPush=Date.now();
- try{await FB.setDoc(myRef,body())}catch(e){console.warn('저장 실패',e)}
+ try{await FB.setDoc(myRef,body())}catch(e){console.warn('save failed',e)}
  pushing=false;if(again){again=false;push()}
 }
 setInterval(()=>{if(!myRef)return;const sig=run.running+'|'+run.phase;if(sig!==lastSig||(run.running&&Date.now()-lastPush>HEART)){lastSig=sig;push()}},1000);
 const isLive=f=>f.live&&f.live.running&&Date.now()-(f.live.at||0)<LIVE_MS;
 const fDay=f=>Math.floor(((f.days||{})[dayKey(new Date())]||0)/60);
-const fWeek=f=>{const m=monday(new Date());let t=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);t+=+(f.days||{})[dayKey(d)]||0}return Math.floor(t/60)};
+const fWeek=f=>{const m=monday(new Date());let s=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);s+=+(f.days||{})[dayKey(d)]||0}return Math.floor(s/60)};
 const safeCol=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#888888';
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function ago(t){const m=Math.floor((Date.now()-t)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전'}
+function ago(ts){const m=Math.floor((Date.now()-ts)/60000);if(m<1)return t('agoNow');if(m<60)return t('agoM',{n:m});const h=Math.floor(m/60);if(h<24)return t('agoH',{n:h});return t('agoD',{n:Math.floor(h/24)})}
+function medal(n){
+ const c=n===1?['#f7c948','#c98a00','#5a4300']:['#e3e6ea','#9aa3ad','#3d434a'];
+ return `<svg class="medal" viewBox="0 0 32 36" role="img" aria-label="${n}"><path d="M8 0h7l3.5 10h-7z" fill="#e0457b"/><path d="M17 0h7l-3.5 10h-7z" fill="#3b7be0"/><circle cx="16" cy="22" r="12" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.5"/><circle cx="16" cy="22" r="8.2" fill="none" stroke="${c[1]}" stroke-width="1" opacity=".6"/><text x="16" y="26.2" text-anchor="middle" font-size="12" font-weight="700" fill="${c[2]}" font-family="system-ui,sans-serif">${n}</text></svg>`;
+}
 function renderAuth(){
  const box=$('authBox');
- if(frState==='nocfg'){box.innerHTML='';return}
- if(authUser)box.innerHTML=`<span class="muted">${esc(authUser.email||authUser.displayName||'')}</span><button id="logoutBtn">로그아웃</button>`;
- else box.innerHTML='<button class="go" id="loginBtn">Google로 로그인</button>';
+ if(frState==='nocfg'){box.innerHTML='';$('meRow').style.display='none';return}
+ if(authUser)box.innerHTML=`<span class="muted em">${esc(authUser.email||authUser.displayName||'')}</span><button id="logoutBtn">${t('logout')}</button>`;
+ else box.innerHTML=`<button class="go" id="loginBtn">${t('login')}</button>`;
  const li=$('loginBtn'),lo=$('logoutBtn');
- if(li)li.onclick=()=>FB.signInWithPopup(FB.auth,new FB.GoogleAuthProvider()).catch(e=>{if(e&&e.code!=='auth/popup-closed-by-user'){$('fl').innerHTML='<div class="fmsg">로그인하지 못했어요. 팝업 차단을 풀고 다시 눌러 주세요.</div>'}});
+ if(li)li.onclick=()=>FB.signInWithPopup(FB.auth,new FB.GoogleAuthProvider()).catch(e=>{if(e&&e.code!=='auth/popup-closed-by-user'){frMsg='loginFail';renderFriends()}});
  if(lo)lo.onclick=()=>FB.signOut(FB.auth);
  $('meRow').style.display=authUser?'flex':'none';
 }
 function renderFriends(){
  const live=friends.filter(f=>isLive(f)&&f.live.phase==='focus').length;
- $('frLive').textContent=live?`${live}명 공부 중`:'';
+ $('frLive').textContent=live?t('liveN',{n:live}):'';$('sideLive').textContent=live?'· '+live:'';
  renderAuth();
- const el=$('fl');
- if(frState==='nocfg'){el.innerHTML='<div class="fmsg">아직 서버(Firebase)가 연결되지 않았어요. firebase-config.js에 설정값을 넣어 주세요. 타이머와 내 기록은 지금도 쓸 수 있어요.</div>';return}
- if(frState==='signedout'){el.innerHTML='<div class="fmsg">Google로 로그인하면 내 공부 시간이 자동으로 저장되고, 친구들의 공부 현황을 볼 수 있어요.</div>';return}
- if(frState==='loading'&&!friends.length){el.innerHTML='<div class="fmsg">불러오는 중…</div>';return}
- if(frState==='err'&&!friends.length){el.innerHTML='<div class="fmsg">친구 기록을 불러오지 못했어요. 잠시 후 다시 열어 보세요.</div>';return}
+ const el=$('fl'),msg=k=>{el.innerHTML=`<div class="fmsg">${esc(t(k))}</div>`};
+ if(frMsg){msg(frMsg);frMsg='';return}
+ if(frState==='nocfg')return msg('nocfg');
+ if(frState==='signedout')return msg('signedout');
+ if(frState==='loading'&&!friends.length)return msg('loading');
+ if(frState==='err'&&!friends.length)return msg('loadErr');
  const val=f=>frTab==='day'?fDay(f):fWeek(f), goalOf=f=>Math.max(1,Math.round(frTab==='day'?(+f.goal||180):(+f.weekGoal||900)));
  const list=[...friends].sort((a,b)=>val(b)-val(a));
- if(!list.length){el.innerHTML='<div class="fmsg">아직 아무도 기록하지 않았어요.</div>';return}
+ if(!list.length)return msg('empty');
  el.innerHTML=list.map((f,i)=>{
-  const v=val(f),g=goalOf(f),c=safeCol(f.color),lv=isLive(f),nm=f.nick||'친구';
-  const st=lv?(f.live.phase==='focus'?'<span class="dot"></span>공부 중':'<span class="dot brk"></span>휴식 중'):(f.updatedAt?'마지막 기록 '+ago(+f.updatedAt):'');
-  return `<div class="frow${f.id===ME?' mine':''}"><span class="rk">${i+1}</span><span class="av">${ringSvg(v/g,4,c)}<i style="background:${c};opacity:.18"></i></span><div><div class="nm">${esc(nm)}${f.id===ME?' (나)':''}</div><div class="st">${st}</div></div><div class="tm">${hm(v)}<small>목표 ${hm(g)}</small></div></div>`;
+  const v=val(f),g=goalOf(f),c=safeCol(f.color),lv=isLive(f),nm=f.nick||t('friend');
+  const st=lv?(f.live.phase==='focus'?`<span class="dot"></span>${t('studying')}`:`<span class="dot brk"></span>${t('resting')}`):(f.updatedAt?esc(t('lastRec',{t:ago(+f.updatedAt)})):'');
+  const rk=(i<2&&v>0)?medal(i+1):`<span>${i+1}</span>`;
+  return `<div class="frow${f.id===ME?' mine':''}"><span class="rk">${rk}</span><span class="av">${ringSvg(v/g,4,c)}<i style="background:${c};opacity:.18"></i></span><div><div class="nm">${esc(nm)}${f.id===ME?esc(t('me')):''}</div><div class="st">${st}</div></div><div class="tm">${hm(v)}<small>${esc(t('goalShort',{g:hm(g)}))}</small></div></div>`;
  }).join('');
 }
 setInterval(()=>{if(friends.length)renderFriends()},30000);
@@ -511,16 +563,13 @@ function startFirebase(){
   push();
  });
 }
-if(window.FB||window.FB_NOCFG)startFirebase();else{window.addEventListener('fb-ready',startFirebase,{once:true});setTimeout(()=>{if(!FB&&frState==='loading'){frState='nocfg';renderFriends()}},12000)}
-function openFr(){$('nick').value=S.nick||'';renderFriends();document.body.classList.add('fro');$('frClose').focus()}
-function closeFr(){document.body.classList.remove('fro');$('frBtn').focus()}
-$('frBtn').onclick=openFr;$('frClose').onclick=closeFr;
-$('fr').addEventListener('click',e=>{if(e.target===$('fr'))closeFr()});
-$('nickSave').onclick=()=>{S.nick=$('nick').value.trim().slice(0,16);renderSettings();push();$('nickSave').textContent='저장됨';setTimeout(()=>$('nickSave').textContent='저장',1200)};
+$('nickSave').onclick=()=>{S.nick=$('nick').value.trim().slice(0,16);renderSettings();push();$('nickSave').textContent=t('saved');setTimeout(()=>$('nickSave').textContent=t('save'),1200)};
 $('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickSave').click()});
 $('tbDay').onclick=()=>{frTab='day';$('tbDay').setAttribute('aria-pressed','true');$('tbWeek').setAttribute('aria-pressed','false');renderFriends()};
 $('tbWeek').onclick=()=>{frTab='week';$('tbWeek').setAttribute('aria-pressed','true');$('tbDay').setAttribute('aria-pressed','false');renderFriends()};
-renderSettings();renderStats();render();
+
+applyI18n();renderSettings();renderStats();render();renderFriends();
+if(window.FB||window.FB_NOCFG)startFirebase();else{window.addEventListener('fb-ready',startFirebase,{once:true});setTimeout(()=>{if(!FB&&frState==='loading'){frState='nocfg';renderFriends()}},12000)}
 }
 </script>
 <script type="module">
