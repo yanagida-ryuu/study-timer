@@ -7,11 +7,18 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nick', 'color', 'goal', 'weekGoal', 'days', 'live', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['nick', 'color', 'goal', 'weekGoal', 'days', 'live', 'updatedAt', 'note'])
         && request.resource.data.nick is string
         && request.resource.data.nick.size() <= 16
         && request.resource.data.days is map
-        && request.resource.data.days.size() <= 70;
+        && request.resource.data.days.size() <= 70
+        // 24시간 메모: 없거나(null), 60자 이하 글자와 시간만
+        && (!('note' in request.resource.data)
+            || request.resource.data.note == null
+            || (request.resource.data.note is map
+                && request.resource.data.note.keys().hasOnly(['text', 'at'])
+                && request.resource.data.note.text is string
+                && request.resource.data.note.text.size() <= 60));
     }
     // 그 밖의 경로는 모두 막아요.
     match /{document=**} {
