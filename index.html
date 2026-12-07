@@ -459,7 +459,16 @@ function tick(){
  commit(false);
  if(run.rem<=0)finish();
 }
-(function loop(){tick();render();setTimeout(()=>requestAnimationFrame(loop),200)})();
+// 타이머 상태 저장 (새로고침해도 이어지게)
+let restored=false,lastRunSave=0,lastRunSig='';
+function saveRun(force){
+ if(!restored)return;
+ const sig=[run.phase,run.round,run.dur,run.running,run.running?run.endAt:Math.round(run.rem)].join('|');
+ if(!force&&sig===lastRunSig&&Date.now()-lastRunSave<5000)return;
+ lastRunSig=sig;lastRunSave=Date.now();
+ save('ct.run',{phase:run.phase,round:run.round,dur:run.dur,rem:run.rem,endAt:run.endAt,running:run.running,last:run.last,doneKey,doneVars,at:Date.now()});
+}
+(function loop(){tick();render();saveRun();setTimeout(()=>requestAnimationFrame(loop),200)})();
 
 function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function toggle(){unlockAudio();run.running?pause():(run.rem<=0?(setPhase(run.phase),start()):start());render()}
@@ -528,7 +537,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,select'))return;
  if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
 });
-window.addEventListener('pagehide',()=>{commit(true);push()});
+window.addEventListener('pagehide',()=>{commit(true);saveRun(true);push()});
 
 // 호흡
 let bTimer=null;
@@ -618,6 +627,32 @@ $('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickSave').click(
 $('tbDay').onclick=()=>{frTab='day';$('tbDay').setAttribute('aria-pressed','true');$('tbWeek').setAttribute('aria-pressed','false');renderFriends()};
 $('tbWeek').onclick=()=>{frTab='week';$('tbWeek').setAttribute('aria-pressed','true');$('tbDay').setAttribute('aria-pressed','false');renderFriends()};
 
+// 저장된 타이머 상태 되살리기: 닫혀 있던 동안 지난 시간도 계산해서 이어 가요
+(function restoreRun(){
+ const R=load('ct.run',null);
+ if(R&&R.dur>0&&isFinite(R.dur)){
+  run.phase=R.phase==='break'?'break':'focus';run.round=Math.max(1,Math.min(S.rounds,+R.round||1));
+  run.dur=+R.dur;run.rem=Math.max(0,Math.min(+R.rem||0,run.dur));run.endAt=+R.endAt||0;run.running=!!R.running;run.last=+R.last||Date.now();
+  if(R.doneKey&&!run.running)setDone(R.doneKey,R.doneVars||{});
+  const now=Date.now();let guard=0;
+  while(run.running&&run.endAt<=now&&guard++<200){
+   const t0=run.endAt;
+   if(run.phase==='focus')unsaved+=Math.max(0,(t0-run.last)/1000);
+   run.last=t0;
+   if(S.mode==='loop'){
+    if(run.phase==='focus'){
+     if(run.round>=S.rounds){run.round=1;setPhase('focus');run.running=false;setDone('doneAll',{n:S.rounds});break}
+     setPhase('break');
+    }else{run.round++;setPhase('focus')}
+    run.endAt=t0+run.rem*1000;
+   }else{run.rem=0;run.running=false;run.dur=S.focusMin*60;setDone('doneOnce');break}
+  }
+  if(run.running)run.rem=Math.max(0,(run.endAt-now)/1000);
+  commit(true);
+ }
+ restored=true;saveRun(true);
+})();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){commit(true);saveRun(true)}});
 // 테마 (라이트/다크)
 const sysDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 function applyTheme(){
