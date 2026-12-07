@@ -554,7 +554,7 @@ $('bGo').onclick=()=>{
 
 // ---------- 친구 공유 (Firebase) ----------
 let authKnown=false,FB=null,ME=null,myRef=null,authUser=null,unsub=null,friends=[],pushing=false,again=false,lastPush=0,lastSig='',frState='loading',frTab='day',frMsg='';
-const HEART=300000,LIVE_MS=420000;
+const HEART=60000,LIVE_MS=180000;
 const trimDays=()=>{const lim=new Date();lim.setDate(lim.getDate()-62);const lk=dayKey(lim),o={};for(const k in stats)if(k>=lk)o[k]=Math.round(stats[k]);return o};
 function body(){return{nick:(S.nick||'').slice(0,16),color:S.color,goal:S.goal,weekGoal:S.weekGoal,days:trimDays(),live:{running:run.running,phase:run.phase,at:Date.now()},updatedAt:Date.now()}}
 async function push(){
@@ -566,8 +566,10 @@ async function push(){
 }
 setInterval(()=>{if(!myRef)return;const sig=run.running+'|'+run.phase;if(sig!==lastSig||(run.running&&Date.now()-lastPush>HEART)){lastSig=sig;push()}},1000);
 const isLive=f=>f.live&&f.live.running&&Date.now()-(f.live.at||0)<LIVE_MS;
-const fDay=f=>Math.floor(((f.days||{})[dayKey(new Date())]||0)/60);
-const fWeek=f=>{const m=monday(new Date());let s=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);s+=+(f.days||{})[dayKey(d)]||0}return Math.floor(s/60)};
+// 지금 공부 중인 친구는 마지막 저장 뒤로 흐른 시간까지 더해서 실시간처럼 보여 줘요
+const liveExtra=f=>(isLive(f)&&f.live.phase==='focus')?Math.max(0,Math.min(Date.now()-(+f.live.at||0),LIVE_MS))/1000:0;
+const fDay=f=>Math.floor(((+(f.days||{})[dayKey(new Date())]||0)+liveExtra(f))/60);
+const fWeek=f=>{const m=monday(new Date());let s=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);s+=+(f.days||{})[dayKey(d)]||0}return Math.floor((s+liveExtra(f))/60)};
 const safeCol=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#888888';
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function ago(ts){const m=Math.floor((Date.now()-ts)/60000);if(m<1)return t('agoNow');if(m<60)return t('agoM',{n:m});const h=Math.floor(m/60);if(h<24)return t('agoH',{n:h});return t('agoD',{n:Math.floor(h/24)})}
@@ -606,7 +608,7 @@ function renderFriends(){
   return `<div class="frow${f.id===ME?' mine':''}"><span class="rk">${rk}</span><span class="av">${ringSvg(v/g,4,c)}<i style="background:${c};opacity:.18"></i></span><div><div class="nm">${esc(nm)}${f.id===ME?esc(t('me')):''}</div><div class="st">${st}</div></div><div class="tm">${hm(v)}<small>${esc(t('goalShort',{g:hm(g)}))}</small></div></div>`;
  }).join('');
 }
-setInterval(()=>{if(friends.length)renderFriends()},30000);
+setInterval(()=>{if(friends.length)renderFriends()},15000);
 function startFirebase(){
  FB=window.FB||null;
  if(!FB){frState='nocfg';renderFriends();return}
