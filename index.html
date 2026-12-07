@@ -344,11 +344,21 @@ function wedge(a0,a1,r){
  const[x0,y0]=pt(a0,r),[x1,y1]=pt(a1,r);
  return `M200 200L${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z`;
 }
+// 처음으로/시간 변경 때 원이 시계 방향으로 '도로록' 다시 채워지는 애니메이션
+let anim=null;
+function baseAngle(){const frac=run.dur>0?Math.min(1,run.rem/run.dur):0;return run.phase==='break'?(1-frac)*360:frac*360}
+function animateFill(from){
+ if(from>=359.5||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ anim={from,t0:performance.now(),d:450+750*(1-from/360)};
+ const step=()=>{if(!anim)return;drawDial($('dial'));if(document.body.classList.contains('fm'))drawDial($('dial2'));
+  if(performance.now()-anim.t0<anim.d)requestAnimationFrame(step);else{anim=null;render()}};
+ requestAnimationFrame(step);
+}
 function drawDial(svg){
  const col=S.color, brk=run.phase==='break';
- const frac=run.dur>0?Math.min(1,run.rem/run.dur):0;
  // 집중: 꽉 찬 원이 반시계 방향으로 줄어듦 / 휴식: 빈 원이 시계 방향으로 다시 채워짐
- const fa=brk?(1-frac)*360:frac*360;
+ let fa=baseAngle();
+ if(anim){const p=Math.min(1,(performance.now()-anim.t0)/anim.d),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;fa=anim.from+(fa-anim.from)*e}
  if(!svg._g){svg.innerHTML=`<g></g><g style="display:none"><circle class="lamp-glow" cx="200" cy="4" r="13" fill="var(--brk)"/><circle class="lamp" cx="200" cy="4" r="7" fill="var(--brk)" stroke="var(--bg)" stroke-width="2"/></g>`;svg._g=svg.firstChild;svg._l=svg.lastChild}
  svg._l.style.display=brk?'':'none';
  svg._g.innerHTML=`<circle cx="200" cy="200" r="196" fill="var(--face)"/>
@@ -483,12 +493,13 @@ function saveRun(force){
 
 function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function toggle(){unlockAudio();run.running?pause():(run.rem<=0?(setPhase(run.phase),start()):start());render()}
-function reset(){if(run.running)pause();run.round=1;setPhase('focus');setDone('');render()}
+function reset(){const from=baseAngle();if(run.running)pause();run.round=1;setPhase('focus');setDone('');animateFill(from);render()}
 function setFocus(m){
  m=Math.max(1,Math.min(MAXMIN,Math.round(m)||0));
+ const from=baseAngle();
  if(run.running){tick();run.running=false;commit(true)}
  S.focusMin=m;run.phase='focus';run.round=1;setPhase('focus');
- setDone('');renderSettings();render();
+ setDone('');animateFill(from);renderSettings();render();
 }
 $('apply').onclick=()=>setFocus((+$('inH').value||0)*60+(+$('inM').value||0));
 ['inH','inM'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('apply').click()}));
