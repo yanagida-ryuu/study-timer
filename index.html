@@ -710,9 +710,9 @@ function flameSvg(heat){
 }
 const tint=(hex,k)=>{const n=parseInt(hex.slice(1),16);return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(x=>Math.round(x+(255-x)*k).toString(16).padStart(2,'0')).join('')};
 function avatarRings(id,frac,c){
- // 꽉 찬 원(파이)으로: 1배 = 큰 원(밝은 색), 2배 = 안쪽 중간 원(본래 색), 3배 = 가장 안쪽 작은 원(진한 색)
+ // 꽉 찬 원(파이)으로: 1배 = 큰 원(본래 색), 2배 = 안쪽 중간 원(진한 색), 3배 = 가장 안쪽 작은 원(더 진한 색)
  frac=Math.max(0,Math.min(3,frac||0));
- const layers=[[18,tint(c,.45)],[12,c],[6.5,shade(c,.55)]];
+ const layers=[[18,c],[12,shade(c,.35)],[6.5,shade(c,.62)]];
  let pies='',edges='';
  layers.forEach(([R,col],i)=>{
   const part=Math.max(0,Math.min(1,frac-i)),rr=R/2,C=2*Math.PI*rr,len=part*C,key=id+':'+i,prev=drawnLen[key]??0;
