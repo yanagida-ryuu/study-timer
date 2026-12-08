@@ -169,9 +169,19 @@ body.so #side{display:flex}
 .frow.mine{outline:2px solid var(--c);outline-offset:-2px}
 .frow .rk{font-weight:600;text-align:center;font-variant-numeric:tabular-nums;display:grid;place-items:center}
 .medal{width:30px;height:34px;display:block}
-.frow .av{position:relative;width:40px;height:40px}
-.frow .av svg{position:absolute;inset:0;width:100%;height:100%}
-.frow .av i{position:absolute;inset:8px;border-radius:50%}
+.frow .av{position:relative;width:40px;height:40px;z-index:1}
+.frow .av>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.frow .av .flame{position:absolute;inset:-40px;width:120px;height:120px;z-index:-1;pointer-events:none}
+.frow{overflow:visible}
+.frow>div{position:relative;z-index:2}
+.frow .rk{position:relative;z-index:2}
+.av.onfire{filter:drop-shadow(0 0 calc(4px + var(--heat)*10px) rgb(255 120 40 / calc(.35 + var(--heat)*.4)))}
+.tongue{transform-box:fill-box;transform-origin:50% 100%;animation:tongue 1.1s ease-in-out infinite alternate}
+@keyframes tongue{0%{transform:scaleY(.78) scaleX(1.05);opacity:.85}50%{transform:scaleY(1.12) scaleX(.92);opacity:1}100%{transform:scaleY(.9) scaleX(1);opacity:.9}}
+.flame .glow{transform-box:fill-box;transform-origin:center;animation:glowp 1.6s ease-in-out infinite alternate}
+@keyframes glowp{from{transform:scale(.92)}to{transform:scale(1.06)}}
+.drawring{animation:drawring 1.6s cubic-bezier(.4,0,.2,1) both}
+@keyframes drawring{from{stroke-dashoffset:var(--from)}to{stroke-dashoffset:0}}
 .frow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .frow .st{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
 .dot{width:8px;height:8px;border-radius:50%;background:#1f9d5a;flex:none;animation:blink 1.6s ease-in-out infinite}
@@ -683,6 +693,37 @@ $('noteIn').addEventListener('input',()=>{$('noteCnt').textContent=$('noteIn').v
 $('noteIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('noteSave').click()});
 $('noteSave').onclick=()=>{const v=$('noteIn').value.trim().slice(0,60);S.note=v?{text:v,at:Date.now()}:null;save('ct.settings',S);$('noteEd').hidden=true;renderNotes();renderFriends();push()};
 $('noteDel').onclick=()=>{S.note=null;save('ct.settings',S);$('noteEd').hidden=true;renderNotes();renderFriends();push()};
+// 친구 프로필: 목표의 1배·2배·3배까지 안쪽으로 링이 겹겹이 그려지고, 목표를 넘기면 불꽃이 타올라요
+const drawnLen={};
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const ch=x=>Math.round(x*(1-k));return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(ch).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function flameSvg(heat){
+ // 위로 타오르는 불꽃: 가운데가 가장 길고 양옆으로 갈수록 짧게, 공부할수록(heat↑) 더 크고 많이
+ const n=5+Math.round(heat*4),L=6+heat*15,w=3.2+heat*1.6;let out='',inner='';
+ for(let i=0;i<n;i++){
+  const u=n===1?0:(i/(n-1))*2-1,a=u*(48+heat*14),len=L*(.55+.45*Math.cos(u*1.3)),
+   d=`M${f1(-w)} 0C${f1(-w)} ${f1(-len*.45)} ${f1(-w*.2)} ${f1(-len*.6)} 0 ${f1(-len)}C${f1(w*.35)} ${f1(-len*.62)} ${f1(w)} ${f1(-len*.4)} ${f1(w)} 0Z`;
+  const tr=`rotate(${f1(a)} 20 20) translate(20 2.5)`,dl=`animation-delay:-${f1((i*.41)%1.2)}s`;
+  out+=`<g transform="${tr}"><path class="tongue" style="${dl}" d="${d}" fill="url(#fl-o)"/></g>`;
+  inner+=`<g transform="${tr} scale(.55 .6)"><path class="tongue" style="${dl}" d="${d}" fill="#ffe08a"/></g>`;
+ }
+ return `<svg class="flame" viewBox="-40 -40 120 120" aria-hidden="true"><defs><linearGradient id="fl-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a2e"/><stop offset="1" stop-color="#ff3d2e" stop-opacity=".85"/></linearGradient></defs><circle cx="20" cy="18" r="${f1(19+heat*6)}" fill="#ff9a4a" opacity="${f1(.12+heat*.18)}" class="glow"/>${out}${inner}</svg>`;
+}
+function avatarRings(id,frac,c){
+ frac=Math.max(0,Math.min(3,frac||0));
+ const layers=[[18,4,c],[12.5,4,shade(c,.28)],[7,4,shade(c,.5)]];
+ let rings='';
+ layers.forEach(([r,sw,col],i)=>{
+  const part=Math.max(0,Math.min(1,frac-i)),C=2*Math.PI*r,len=part*C,key=id+':'+i,prev=drawnLen[key]??0;
+  rings+=`<circle cx="20" cy="20" r="${r}" fill="none" stroke="${i===0?'var(--line)':col}" stroke-opacity="${i===0?1:.14}" stroke-width="${sw}"/>`;
+  if(len>0.01){
+   const anim=len>prev+0.3?` class="drawring" style="--from:${f1(len-prev)};animation-delay:${prev?0:i*1.1}s"`:'';
+   rings+=`<circle${anim} cx="20" cy="20" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${f1(len)} ${f1(C)}" transform="rotate(-90 20 20)"/>`;
+  }
+  drawnLen[key]=len;
+ });
+ const heat=frac>1?(frac-1)/2:0;
+ return `<span class="av${heat>0?' onfire':''}" style="--heat:${f1(heat)}">${heat>0?flameSvg(heat):''}<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="${c}" opacity=".14"/>${rings}</svg></span>`;
+}
 function renderFriends(){
  const live=friends.filter(f=>isLive(f)&&f.live.phase==='focus').length;
  $('frLive').textContent=live?t('liveN',{n:live}):'';$('sideLive').textContent=live?t('liveN',{n:live}):'';
@@ -700,7 +741,7 @@ function renderFriends(){
   const v=val(f),g=goalOf(f),c=safeCol(f.color),lv=isLive(f),nm=f.nick||t('friend');
   const st=lv?(f.live.phase==='focus'?`<span class="dot"></span>${t('studying')}`:`<span class="dot brk"></span>${t('resting')}`):(f.updatedAt?esc(t('lastRec',{t:ago(+f.updatedAt)})):'');
   const rk=(i<2&&v>0)?medal(i+1):`<span>${i+1}</span>`;
-  return `<div class="frow${f.id===ME?' mine':''}"><span class="rk">${rk}</span><span class="av">${ringSvg(v/g,4,c)}<i style="background:${c};opacity:.18"></i></span><div><div class="nm">${esc(nm)}${f.id===ME?esc(t('me')):''}</div><div class="st">${st}</div></div><div class="tm">${hm(v)}<small>${esc(t('goalShort',{g:hm(g)}))}</small></div>${(()=>{const n=f.id===ME?(noteLive(S.note)?S.note:null):(noteLive(f.note)?f.note:null);return n?`<div class="rnote" title="${esc(ago(+n.at))}">${esc(n.text)}</div>`:''})()}</div>`;
+  return `<div class="frow${f.id===ME?' mine':''}"><span class="rk">${rk}</span>${avatarRings(f.id,v/g,c)}<div><div class="nm">${esc(nm)}${f.id===ME?esc(t('me')):''}</div><div class="st">${st}</div></div><div class="tm">${hm(v)}<small>${esc(t('goalShort',{g:hm(g)}))}</small></div>${(()=>{const n=f.id===ME?(noteLive(S.note)?S.note:null):(noteLive(f.note)?f.note:null);return n?`<div class="rnote" title="${esc(ago(+n.at))}">${esc(n.text)}</div>`:''})()}</div>`;
  }).join('');
 }
 setInterval(()=>{if(friends.length)renderFriends()},15000);
