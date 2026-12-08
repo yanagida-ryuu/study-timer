@@ -20,6 +20,24 @@ service cloud.firestore {
                 && request.resource.data.note.text is string
                 && request.resource.data.note.text.size() <= 60));
     }
+    // 사이트 설정: 주인(owner) 계정 UID. 누구나 읽을 수 있고, 콘솔에서만 바꿀 수 있어요.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // 패치노트: 누구나 읽고, 주인 계정만 쓰고 지울 수 있어요.
+    match /patchnotes/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/config/owner).data.uid
+        && request.resource.data.keys().hasOnly(['title', 'items', 'at'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 30;
+      allow delete: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/config/owner).data.uid;
+    }
     // 그 밖의 경로는 모두 막아요.
     match /{document=**} {
       allow read, write: if false;
