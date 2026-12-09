@@ -585,27 +585,30 @@ function commit(force){
 }
 function chime(){
  if(!S.snd||!actx)return;
+ if(actx.state==='suspended')try{actx.resume()}catch(e){}
  try{[0,.35,.7].forEach((x,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?880:660;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+x;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}
 }
 let doneKey='',doneVars={};
 const setDone=(k,v={})=>{doneKey=k;doneVars=v;$('done').textContent=k?t(k,v):''};
 function setPhase(p){run.phase=p;run.dur=run.rem=(p==='focus'?S.focusMin:S.breakMin)*60}
-function start(){if(run.rem<=0)return;run.running=true;run.endAt=Date.now()+run.rem*1000;run.last=Date.now();setDone('')}
+function start(at){if(run.rem<=0)return;const t0=at||Date.now();run.running=true;run.endAt=t0+run.rem*1000;run.last=t0;setDone('')}
 function pause(){tick();run.running=false;commit(true)}
 function finish(){
+ // 다른 탭에 있다가 늦게 처리돼도, 다음 단계는 원래 끝난 시각부터 시작
+ const endT=Math.min(Date.now(),run.endAt||Date.now());
  run.rem=0;run.running=false;commit(true);chime();
  if(S.mode==='loop'){
   if(run.phase==='focus'){
    if(run.round>=S.rounds){run.round=1;setPhase('focus');setDone('doneAll',{n:S.rounds});render();return}
-   setPhase('break');start();setDone('doneFocus');
-  }else{run.round++;setPhase('focus');start();setDone('doneBreak')}
+   setPhase('break');start(endT);setDone('doneFocus');
+  }else{run.round++;setPhase('focus');start(endT);setDone('doneBreak')}
  }else{setDone('doneOnce');run.dur=S.focusMin*60}
  render();
 }
 function tick(){
  if(!run.running)return;
  const now=Date.now();
- if(run.phase==='focus')unsaved+=(now-run.last)/1000;
+ if(run.phase==='focus')unsaved+=Math.max(0,(Math.min(now,run.endAt)-run.last)/1000);
  run.last=now;
  run.rem=Math.max(0,(run.endAt-now)/1000);
  commit(false);
@@ -621,6 +624,15 @@ function saveRun(force){
  save('ct.run',{phase:run.phase,round:run.round,dur:run.dur,rem:run.rem,endAt:run.endAt,running:run.running,last:run.last,doneKey,doneVars,at:Date.now()});
 }
 (function loop(){tick();render();saveRun();setTimeout(()=>requestAnimationFrame(loop),200)})();
+// 다른 탭을 보고 있을 때: 화면 그리기(requestAnimationFrame)는 멈추므로, 워커 시계로 계속 진행시킴
+(function bgClock(){
+ const bg=()=>{if(document.hidden){tick();saveRun()}};
+ try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),500)'],{type:'text/javascript'})));w.onmessage=bg}
+ catch(e){setInterval(bg,1000)}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
+})();
+// 소리는 사용자가 한 번이라도 화면을 누른 뒤에야 켤 수 있어서, 첫 클릭/키 입력 때 미리 준비
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>unlockAudio(),{passive:true}));
 
 function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function toggle(){unlockAudio();run.running?pause():(run.rem<=0?(setPhase(run.phase),start()):start());render()}
