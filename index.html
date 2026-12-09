@@ -690,7 +690,7 @@ $('sideClose').onclick=closeSide;$('scrim').onclick=closeSide;
 document.querySelector('.snav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(document.body.classList.contains('rec'))closeRec();else if(document.body.classList.contains('so'))closeSide();else exitFocus();return}
- if(e.target.matches('input,select'))return;
+ if(e.target.matches('input,select,textarea,[contenteditable]')||e.isComposing)return;
  if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
 });
 window.addEventListener('pagehide',()=>{commit(true);saveRun(true);push()});
