@@ -38,6 +38,27 @@ service cloud.firestore {
       allow delete: if request.auth != null
         && request.auth.uid == get(/databases/$(database)/documents/config/owner).data.uid;
     }
+    // 15분 채팅: 로그인한 사람만 읽고, 15분에 한 번만 쓸 수 있어요.
+    match /chat/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','text','nick','color','at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
+        && request.resource.data.color is string && request.resource.data.color.size() <= 9
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/chatlimit/$(request.auth.uid)).data.last == request.time
+        && (!exists(/databases/$(database)/documents/chatlimit/$(request.auth.uid))
+            || get(/databases/$(database)/documents/chatlimit/$(request.auth.uid)).data.last < request.time - duration.value(15, 'm'));
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid
+        || request.auth.uid == get(/databases/$(database)/documents/config/owner).data.uid);
+    }
+    match /chatlimit/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
+    }
     // 그 밖의 경로는 모두 막아요.
     match /{document=**} {
       allow read, write: if false;
