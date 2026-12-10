@@ -20,6 +20,19 @@ service cloud.firestore {
                 && request.resource.data.note.text is string
                 && request.resource.data.note.text.size() <= 60));
     }
+    // 주인 계정은 공부 기록(days)만 고쳐 줄 수 있어요.
+    match /study/{uid} {
+      allow update: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/config/owner).data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['days'])
+        && request.resource.data.days is map;
+    }
+    // 기록 수정 요청: 본인만 읽고, 주인 계정만 씀. 본인 기기가 이걸 받아서 자기 기록을 고쳐요.
+    match /fixes/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/config/owner).data.uid;
+    }
     // 사이트 설정: 주인(owner) 계정 UID. 누구나 읽을 수 있고, 콘솔에서만 바꿀 수 있어요.
     match /config/{doc} {
       allow read: if true;

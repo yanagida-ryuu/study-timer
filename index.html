@@ -823,6 +823,7 @@ function renderFriends(){
  }).join('');
 }
 setInterval(()=>{if(friends.length)renderFriends()},15000);
+let fixUnsub=null;
 function startFirebase(){
  FB=window.FB||null;
  if(!FB){frState='nocfg';renderFriends();return}
@@ -833,6 +834,9 @@ function startFirebase(){
   if(!u){ME=null;myRef=null;frState='signedout';chatStop();renderChat();updateChatBadge();renderFriends();renderPatch();return}
   ME=u.uid;myRef=FB.doc(FB.db,'study',u.uid);frState='loading';renderFriends();renderPatch();chatStart();
   try{const snap=await FB.getDoc(myRef);if(snap.exists()){const d=snap.data()||{},days=d.days||{};for(const k in days){const v=+days[k]||0;if(v>(stats[k]||0))stats[k]=v}save('ct.stats',stats);if(!S.nick&&d.nick)S.nick=String(d.nick);if(noteLive(d.note)&&(!S.note||(+d.note.at||0)>(+S.note.at||0)))S.note={text:String(d.note.text).slice(0,60),at:+d.note.at}}}catch(e){}
+  // 주인이 고쳐 준 공부 기록(fixes/{uid})이 있으면 그 값으로 덮어씀 (열려 있는 동안 와도 바로 반영)
+  if(fixUnsub){fixUnsub();fixUnsub=null}
+  try{fixUnsub=FB.onSnapshot(FB.doc(FB.db,'fixes',u.uid),fs=>{if(!fs.exists())return;const f=fs.data()||{},at=+f.at||0;if(at<=(+S.fixAt||0))return;const dd=f.days||{};for(const k in dd){const v=+dd[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&isFinite(v)&&v>=0)stats[k]=v}S.fixAt=at;save('ct.stats',stats);save('ct.settings',S);renderStats();push()},()=>{})}catch(e){}
   if(!S.nick)S.nick=(u.displayName||'').slice(0,16);
   $('nick').value=S.nick||'';renderSettings();renderStats();
   unsub=FB.onSnapshot(FB.collection(FB.db,'study'),snap=>{frState='ok';friends=snap.docs.map(d=>Object.assign({id:d.id},d.data()));renderFriends()},()=>{frState='err';renderFriends()});
