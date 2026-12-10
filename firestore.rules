@@ -7,11 +7,14 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nick', 'color', 'goal', 'weekGoal', 'days', 'live', 'updatedAt', 'note'])
+        && request.resource.data.keys().hasOnly(['nick', 'color', 'goal', 'weekGoal', 'days', 'live', 'updatedAt', 'note', 'ach', 'deco', 'tod'])
         && request.resource.data.nick is string
         && request.resource.data.nick.size() <= 16
         && request.resource.data.days is map
         && request.resource.data.days.size() <= 70
+        && (!('ach' in request.resource.data) || (request.resource.data.ach is list && request.resource.data.ach.size() <= 80))
+        && (!('deco' in request.resource.data) || (request.resource.data.deco is map && request.resource.data.deco.size() <= 6))
+        && (!('tod' in request.resource.data) || (request.resource.data.tod is list && request.resource.data.tod.size() <= 24))
         // 24시간 메모: 없거나(null), 60자 이하 글자와 시간만
         && (!('note' in request.resource.data)
             || request.resource.data.note == null

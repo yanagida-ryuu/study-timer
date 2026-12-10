@@ -259,6 +259,87 @@ body.so #side{display:flex}
 .help li+li{margin-top:2px}
 #toast{position:fixed;left:50%;bottom:32px;z-index:20;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0 / .18);transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 업적 · 프로필 ===== */
+.frow{position:relative}
+.frow[data-id]{cursor:pointer;transition:transform .15s ease}
+.frow[data-id]:hover{transform:translateY(-1px)}
+.frow .nm{display:flex;align-items:center;gap:5px;min-width:0}
+.frow .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nbdg{font-size:14px;flex:none}
+.ntod{flex:none;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;background:rgb(127 127 127 / .14);white-space:nowrap}
+/* 카드 테두리 */
+.dk-mint{background:linear-gradient(135deg,rgb(80 205 170 / .26),rgb(90 170 235 / .2)),var(--face);box-shadow:inset 0 0 0 1.5px rgb(80 200 170 / .55)}
+.dk-peach{background:linear-gradient(135deg,rgb(255 170 120 / .3),rgb(255 120 165 / .22)),var(--face);box-shadow:inset 0 0 0 1.5px rgb(255 150 130 / .6)}
+.dk-night{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 70%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#fff,transparent),linear-gradient(135deg,#1b2550,#38215a)!important;color:#fff}
+.dk-night .st,.dk-night .tm small{color:rgb(255 255 255 / .7)!important}
+.dk-sakura{background:linear-gradient(135deg,rgb(255 182 205 / .38),rgb(255 228 238 / .3)),var(--face);box-shadow:inset 0 0 0 1.5px rgb(240 140 175 / .6)}
+.dk-sakura::after,.dk-flame::after,.dk-gold::after{position:absolute;right:6px;top:-9px;font-size:15px;pointer-events:none;z-index:3}
+.dk-sakura::after{content:'🌸'}
+.dk-gold{background:linear-gradient(135deg,rgb(255 220 130 / .42),rgb(225 165 55 / .28)),var(--face);box-shadow:inset 0 0 0 2px #e0b04a,0 0 14px rgb(230 180 70 / .35)}
+.dk-gold::after{content:'✨'}
+.dk-aurora{background:linear-gradient(120deg,rgb(60 220 180 / .35),rgb(110 120 255 / .32),rgb(200 90 230 / .3),rgb(60 220 180 / .35)) 0 0/300% 100%,var(--face);animation:aur 8s linear infinite;box-shadow:inset 0 0 0 1.5px rgb(140 140 255 / .5)}
+@keyframes aur{to{background-position:300% 0,0 0}}
+.dk-flame{background:linear-gradient(0deg,rgb(255 110 40 / .3),rgb(255 200 80 / .14)),var(--face);animation:flk 1.6s ease-in-out infinite alternate}
+.dk-flame::after{content:'🔥'}
+@keyframes flk{from{box-shadow:inset 0 0 0 2px #ff7a30,0 0 10px rgb(255 120 40 / .4)}to{box-shadow:inset 0 0 0 2px #ffb340,0 0 20px rgb(255 90 30 / .6)}}
+.dk-holo{background:linear-gradient(var(--face),var(--face)) padding-box,linear-gradient(90deg,#ff6b9d,#ffd36b,#6bffb8,#6bc5ff,#c56bff,#ff6b9d) border-box;background-size:100% 100%,300% 100%;border:2px solid transparent;animation:holo 4s linear infinite}
+@keyframes holo{to{background-position:0 0,300% 0}}
+/* 이름 효과 */
+.nfx-color{color:var(--uc)}
+.nfx-glow{color:var(--uc);text-shadow:0 0 8px var(--uc),0 0 2px var(--uc)}
+.nfx-shine{background:linear-gradient(100deg,var(--uc) 40%,#fff 50%,var(--uc) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shn 2.6s linear infinite}
+@keyframes shn{from{background-position:120% 0}to{background-position:-120% 0}}
+.nfx-rainbow{background:linear-gradient(90deg,#ff5f6d,#ffc371,#47e5bc,#4facfe,#b06ab3,#ff5f6d) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holo 5s linear infinite}
+/* 업적 토스트 */
+#achPop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(circle,rgb(0 0 0 / .28),rgb(0 0 0 / 0) 70%)}
+#achPop[hidden]{display:none}
+.apc{background:var(--bg);color:var(--ink);border-radius:26px;padding:28px 34px 24px;text-align:center;min-width:260px;max-width:min(88vw,380px);box-shadow:0 0 0 3px #f2c14e,0 24px 60px rgb(0 0 0 / .35),0 0 60px rgb(242 193 78 / .5)}
+#achPop.in .apc{animation:apIn .55s cubic-bezier(.2,1.4,.4,1) both}
+#achPop.out .apc{animation:apOut .38s ease both}
+@keyframes apIn{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes apOut{to{transform:scale(1.15);opacity:0}}
+.apic{font-size:64px;line-height:1.1;animation:apBob 1.2s ease-in-out infinite alternate}
+@keyframes apBob{to{transform:translateY(-5px) scale(1.06)}}
+.aphd{margin-top:6px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#c99a1e;text-transform:uppercase}
+.apnm{font-size:24px;font-weight:800;margin-top:4px;line-height:1.25}
+.apds{font-size:14px;color:var(--muted);margin-top:6px}
+/* 프로필 */
+#prof{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgb(0 0 0 / .4);backdrop-filter:blur(3px)}
+#prof[hidden]{display:none}
+.pwin{background:var(--bg);color:var(--ink);border-radius:22px;width:min(460px,100%);max-height:88vh;overflow:auto;padding:16px 18px 20px;box-shadow:0 20px 60px rgb(0 0 0 / .35);overscroll-behavior:contain}
+.phd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:17px}
+.phd button{min-height:36px;width:36px;padding:0;border-radius:10px}
+.pcard{grid-template-columns:44px minmax(0,1fr) auto!important;position:relative;padding:12px!important;cursor:default!important}
+.pcard:hover{transform:none!important}
+.pav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+.pcard .nm{font-size:17px}
+.pcnt{font-size:12px;font-weight:600;opacity:.8;white-space:nowrap}
+.psec{margin-top:16px;display:grid;gap:8px}
+.psec>b{font-size:13.5px}
+.psec p{margin:0;font-size:13px}
+.ptag{font-size:13px;font-weight:600}
+.pbars{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:56px;padding:4px;background:var(--face);border-radius:10px}
+.pbars i{display:block;background:var(--c);border-radius:2px 2px 0 0;opacity:.85}
+.pbx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);padding:0 4px}
+.phint{margin:12px 0 0;font-size:12.5px}
+.popts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.popt{position:relative;min-height:48px;padding:6px;border-radius:12px;display:grid;place-items:center;gap:2px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.popt[aria-pressed="true"]{outline:2.5px solid var(--c);outline-offset:1px}
+.popt.lk{opacity:.5;cursor:not-allowed}
+.popt small{font-size:10px;font-weight:500;opacity:.85}
+.popts.fx .popt{background:var(--face)}
+.pbdg{display:flex;flex-wrap:wrap;gap:6px}
+.pbdg button{min-height:38px;min-width:38px;padding:0 8px;font-size:18px;border-radius:10px}
+.pbdg button:first-child{font-size:12.5px}
+.pbdg button[aria-pressed="true"]{outline:2.5px solid var(--c);outline-offset:1px}
+.pach{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pa{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;background:var(--face);opacity:.45;filter:grayscale(1)}
+.pa.got{opacity:1;filter:none;box-shadow:inset 0 0 0 1.5px rgb(242 193 78 / .7)}
+.pa .paic{font-size:22px;flex:none}
+.pa b{display:block;font-size:12.5px;line-height:1.25}
+.pa small{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+@media (max-width:420px){.pach{grid-template-columns:1fr}.popts{grid-template-columns:repeat(2,1fr)}}
 #awake{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgb(0 0 0 / .38);backdrop-filter:blur(3px);animation:awIn .25s ease}
 #awake[hidden]{display:none}
 @keyframes awIn{from{opacity:0}to{opacity:1}}
@@ -383,6 +464,8 @@ body.so #side{display:flex}
 </aside>
 <div id="scrim"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="achPop" hidden role="status" aria-live="polite"><div class="apc"><div class="apic" id="apIc">🏆</div><div class="aphd" id="apHd"></div><div class="apnm" id="apNm"></div><div class="apds" id="apDs"></div></div></div>
+<div id="prof" hidden role="dialog" aria-modal="true" aria-labelledby="profT"><div class="pwin"><div class="phd"><b id="profT"></b><button id="profX" aria-label="close">✕</button></div><div id="profBody"></div></div></div>
 <div id="awake" hidden role="dialog" aria-modal="true" aria-labelledby="awT"><div class="awc"><div class="awe" id="awE">👀</div><h3 id="awT"></h3><p id="awB"></p><p class="awtip" id="awTip"></p><button class="go" id="awBtn"></button></div></div>
 </div>
 
@@ -462,6 +545,7 @@ const navLang=(navigator.language||'ko').slice(0,2);
 const S=Object.assign({mode:'loop',focusMin:50,breakMin:10,rounds:4,color:COLORS[0],goal:180,weekGoal:900,monthGoal:3600,nums:false,snd:true,lang:L[navLang]?navLang:'ko'},load('ct.settings',{}));
 if(!L[S.lang])S.lang='ko';
 const stats=load('ct.stats',{});
+const CNT=load('ct.cnt',{}),TOD=load('ct.tod',{}); // 업적 카운터 · 시간대별 공부 기록
 const run={phase:'focus',round:1,dur:S.focusMin*60,rem:S.focusMin*60,endAt:0,running:false,last:0,awake:0};
 // 깨어 있는지 확인: 2시간 연속 집중 → 팝업, 10분 무응답 → 멈춤
 const AWAKE_SEC=2*3600,AWAKE_GRACE=600;
@@ -605,15 +689,16 @@ function chime(){
 let doneKey='',doneVars={};
 const setDone=(k,v={})=>{doneKey=k;doneVars=v;$('done').textContent=k?t(k,v):''};
 function setPhase(p){run.phase=p;run.dur=run.rem=(p==='focus'?S.focusMin:S.breakMin)*60}
-function start(at){if(run.rem<=0)return;const t0=at||Date.now();run.running=true;run.endAt=t0+run.rem*1000;run.last=t0;setDone('')}
-function pause(){tick();run.running=false;commit(true)}
+function start(at){if(run.rem<=0)return;const t0=at||Date.now();if(run.phase==='focus'){const hr=new Date(t0).getHours();if(hr>=4&&hr<6)cntSet('dawn',true)}run.running=true;run.endAt=t0+run.rem*1000;run.last=t0;setDone('')}
+function pause(){tick();run.running=false;run.cont=0;commit(true)}
 function finish(){
  // 다른 탭에 있다가 늦게 처리돼도, 다음 단계는 원래 끝난 시각부터 시작
  const endT=Math.min(Date.now(),run.endAt||Date.now());
+ if(run.phase==='focus'){cntSet('first',true);if(new Date(endT).getHours()===12)cntSet('lunch',true)}
  run.rem=0;run.running=false;commit(true);chime();
  if(S.mode==='loop'){
   if(run.phase==='focus'){
-   if(run.round>=S.rounds){run.round=1;setPhase('focus');setDone('doneAll',{n:S.rounds});render();return}
+   if(run.round>=S.rounds){cntAdd('full');run.round=1;setPhase('focus');setDone('doneAll',{n:S.rounds});render();return}
    setPhase('break');start(endT);setDone('doneFocus');
   }else{run.round++;setPhase('focus');start(endT);setDone('doneBreak')}
  }else{setDone('doneOnce');run.dur=S.focusMin*60}
@@ -623,7 +708,7 @@ function tick(){
  if(!run.running)return;
  const now=Date.now();
  const dlt=Math.max(0,(Math.min(now,run.endAt)-run.last)/1000);
- if(run.phase==='focus'){unsaved+=dlt;run.awake=(run.awake||0)+dlt;if(!awakeAt&&run.awake>=AWAKE_SEC)showAwake()}
+ if(run.phase==='focus'){unsaved+=dlt;achTick(now,dlt);run.awake=(run.awake||0)+dlt;if(!awakeAt&&run.awake>=AWAKE_SEC)showAwake()}
  if(awakeAt&&!awakeAuto&&now-awakeAt>AWAKE_GRACE*1000){awakeAuto=true;setTimeout(awakeStop,0)}
  run.last=now;
  run.rem=Math.max(0,(run.endAt-now)/1000);
@@ -659,18 +744,18 @@ function showAwake(){
  $('awake').hidden=false;chime();setTimeout(()=>{try{$('awBtn').focus()}catch(e){}},50);
 }
 function awakeStop(){
- if(run.running)pause();
+ if(run.running)pause();cntSet('slept',true);
  const k=dayKey(new Date());stats[k]=Math.max(0,(stats[k]||0)-AWAKE_GRACE);save('ct.stats',stats);renderStats();try{push()}catch(e){}
  run.awake=0;awakeAt=0;saveRun(true);render();
  $('awE').textContent='😴';$('awT').textContent=t('awAutoT');$('awB').textContent=t('awAuto');$('awTip').hidden=true;$('awBtn').textContent=t('awOk');
  $('awake').hidden=false;
 }
-function hideAwake(){$('awake').hidden=true;if(!awakeAuto){run.awake=0;saveRun(true)}awakeAt=0;awakeAuto=false}
+function hideAwake(){$('awake').hidden=true;if(!awakeAuto){run.awake=0;saveRun(true);cntAdd('awakeYes')}awakeAt=0;awakeAuto=false}
 $('awBtn').addEventListener('click',hideAwake);
 $('awake').addEventListener('click',e=>{if(e.target.id==='awake')hideAwake()});
 function unlockAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function toggle(){unlockAudio();run.running?pause():(run.rem<=0?(setPhase(run.phase),start()):start());render()}
-function reset(){const from=baseAngle();if(run.running)pause();run.round=1;setPhase('focus');setDone('');animateFill(from);render()}
+function reset(){const from=baseAngle();if(run.running)pause();run.cont=0;run.round=1;setPhase('focus');setDone('');animateFill(from);render()}
 let toastT=null;
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1700)}
 function setFocus(m){
@@ -701,7 +786,7 @@ function setGoals(){
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('fut'))showDetail(b)};
 $('prevM').onclick=()=>{if(--calM<0){calM=11;calY--}renderStats()};
 $('nextM').onclick=()=>{if(++calM>11){calM=0;calY++}renderStats()};
-$('lang').onchange=()=>{S.lang=$('lang').value;renderSettings();applyI18n();applyTheme();renderBgPicker();renderRingPicker();renderPatch();renderChat();showTab(S.tab);bReset();setDone(doneKey,doneVars);$('detail').textContent='';render();renderStats();renderFriends()};
+$('lang').onchange=()=>{S.lang=$('lang').value;renderSettings();applyI18n();applyTheme();renderBgPicker();renderRingPicker();renderPatch();renderChat();showTab(S.tab);if(profId)openProfile(profId);bReset();setDone(doneKey,doneVars);$('detail').textContent='';render();renderStats();renderFriends()};
 
 function enterFocus(){document.body.classList.add('fm');render();try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function exitFocus(){document.body.classList.remove('fm');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
@@ -716,7 +801,7 @@ const TABS={timer:'tTimer',goals:'tGoals',friends:'tFriends',breath:'tBreath',he
 function renderHelp(){$('helpBox').innerHTML=HELP[S.lang].map((sec,i)=>`<section><h3><i>${i+1}</i>${sec[0]}</h3><ul>${sec[1].map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}
 if(!TABS[S.tab])S.tab='timer';
 function showTab(tab){
- S.tab=tab;save('ct.settings',S);
+ S.tab=tab;save('ct.settings',S);if(tab==='patch')cntSet('patch',true);
  document.querySelectorAll('.snav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===tab));
  $('paneTitle').textContent=t(TABS[tab]);
@@ -761,7 +846,7 @@ const HEART=60000,LIVE_MS=180000;
 const trimDays=()=>{const lim=new Date();lim.setDate(lim.getDate()-62);const lk=dayKey(lim),o={};for(const k in stats)if(k>=lk)o[k]=Math.round(stats[k]);return o};
 const NOTE_MS=86400000;
 const noteLive=n=>n&&typeof n.text==='string'&&n.text.trim()&&Date.now()-(+n.at||0)<NOTE_MS;
-function body(){return{note:noteLive(S.note)?{text:S.note.text.slice(0,60),at:S.note.at}:null,nick:(S.nick||'').slice(0,16),color:S.color,goal:S.goal,weekGoal:S.weekGoal,days:trimDays(),live:{running:run.running,phase:run.phase,at:Date.now()},updatedAt:Date.now()}}
+function body(){return{note:noteLive(S.note)?{text:S.note.text.slice(0,60),at:S.note.at}:null,nick:(S.nick||'').slice(0,16),color:S.color,goal:S.goal,weekGoal:S.weekGoal,days:trimDays(),ach:Object.keys(ACHS).filter(k=>ACH_IDS.has(k)),deco:{frame:String((S.deco||{}).frame||'none').slice(0,12),fx:String((S.deco||{}).fx||'none').slice(0,12),badge:String((S.deco||{}).badge||'').slice(0,12)},tod:todArr(),live:{running:run.running,phase:run.phase,at:Date.now()},updatedAt:Date.now()}}
 async function push(){
  if(!myRef)return;
  if(pushing){again=true;return}
@@ -802,7 +887,7 @@ function renderNotes(){
 $('noteBtn').onclick=()=>{const ed=$('noteEd');ed.hidden=!ed.hidden;$('noteBtn').setAttribute('aria-expanded',!ed.hidden);if(!ed.hidden){const n=noteLive(S.note)?S.note:null;$('noteIn').value=n?n.text:'';$('noteCnt').textContent=$('noteIn').value.length+'/60';$('noteDel').hidden=!n;$('noteIn').focus()}};
 $('noteIn').addEventListener('input',()=>{$('noteCnt').textContent=$('noteIn').value.length+'/60'});
 $('noteIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('noteSave').click()});
-$('noteSave').onclick=()=>{const v=$('noteIn').value.trim().slice(0,60);S.note=v?{text:v,at:Date.now()}:null;save('ct.settings',S);$('noteEd').hidden=true;renderNotes();renderFriends();push()};
+$('noteSave').onclick=()=>{const v=$('noteIn').value.trim().slice(0,60);if(v)cntAdd('notes');S.note=v?{text:v,at:Date.now()}:null;save('ct.settings',S);$('noteEd').hidden=true;renderNotes();renderFriends();push()};
 $('noteDel').onclick=()=>{S.note=null;save('ct.settings',S);$('noteEd').hidden=true;renderNotes();renderFriends();push()};
 // 친구 프로필: 목표의 1배·2배·3배까지 안쪽으로 링이 겹겹이 그려지고, 목표를 넘기면 불꽃이 타올라요
 const drawnLen={};
@@ -854,8 +939,9 @@ function renderFriends(){
   const v=val(f),g=goalOf(f),c=safeCol(f.color),lv=isLive(f),nm=f.nick||t('friend');
   const st=lv?(f.live.phase==='focus'?`<span class="dot"></span>${t('studying')}`:`<span class="dot brk"></span>${t('resting')}`):(f.updatedAt?esc(t('lastRec',{t:ago(+f.updatedAt)})):'');
   const rk=(i<2&&v>0)?medal(i+1):`<span>${i+1}</span>`;
-  return `<div class="frow${f.id===ME?' mine':''}"><span class="rk">${rk}</span>${avatarRings(f.id,v/g,c)}<div><div class="nm">${esc(nm)}${f.id===ME?esc(t('me')):''}</div><div class="st">${st}</div></div><div class="tm">${hm(v)}<small>${esc(t('goalShort',{g:hm(g)}))}</small></div>${(()=>{const n=f.id===ME?(noteLive(S.note)?S.note:null):(noteLive(f.note)?f.note:null);return n?`<div class="rnote" title="${esc(ago(+n.at))}">${esc(n.text)}</div>`:''})()}</div>`;
+  return `<div class="frow${f.id===ME?' mine':''}${frowCls(f)}" data-id="${esc(f.id)}" style="--uc:${c}"><span class="rk">${rk}</span>${avatarRings(f.id,v/g,c)}<div>${nameHtml(f,nm)}<div class="st">${st}</div></div><div class="tm">${hm(v)}<small>${esc(t('goalShort',{g:hm(g)}))}</small></div>${(()=>{const n=f.id===ME?(noteLive(S.note)?S.note:null):(noteLive(f.note)?f.note:null);return n?`<div class="rnote" title="${esc(ago(+n.at))}">${esc(n.text)}</div>`:''})()}</div>`;
  }).join('');
+ try{achRank()}catch(e){}
 }
 setInterval(()=>{if(friends.length)renderFriends()},15000);
 let fixUnsub=null;
@@ -1039,7 +1125,7 @@ function renderRingPicker(){
  $('rings').innerHTML=Object.keys(RINGS).map(k=>{const c=RINGS[k]?RINGS[k][0]:'var(--face)';return `<button class="rg${k==='glass'?' glass':''}" data-ring="${k}" aria-pressed="${S.ring===k}" title="${esc(t('ring_'+k))}" aria-label="${esc(t('ring_'+k))}"><span style="border-color:${c}">${k==='auto'?'A':''}</span></button>`}).join('');
 }
 $('rings').onclick=e=>{const b=e.target.closest('[data-ring]');if(!b)return;S.ring=b.dataset.ring;save('ct.settings',S);applyRing();renderRingPicker();render()};
-$('bgs').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;S.bg=b.dataset.bg;save('ct.settings',S);applyBg();renderBgPicker()};
+$('bgs').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;S.bg=b.dataset.bg;save('ct.settings',S);{const g=new Set(CNT.bgs||[]);g.add(S.bg);CNT.bgs=[...g];save('ct.cnt',CNT);achSoon()}applyBg();renderBgPicker()};
 // ---------- 패치노트 ----------
 const PATCH=[
  {v:'1.0',d:'2026-12-07',ko:['태초에 원이 있었다',['숫자 대신 색으로 시간을 보여 주는 타이머가 태어났습니다.','숫자 없으면 불안한 분들은 설정에서 몰래 켜세요. 아무도 안 봅니다.']],en:['In the beginning, there was a circle',['A timer that shows time with color instead of numbers was born.','Can’t live without numbers? Turn them on in Settings. Nobody’s judging.']],ja:['はじめに円があった',['数字の代わりに色で時間を見せるタイマーが誕生しました。','数字がないと不安な方は設定でこっそりオンに。誰も見てません。']]},
@@ -1059,7 +1145,8 @@ const PATCH=[
  {v:'3.0',d:'2026-12-08',ko:['불타는 프로필',['목표를 넘기면 원이 안쪽으로 2배·3배까지 꽉꽉 채워집니다.','넘길수록 프로필이 활활 탑니다. 소방차는 오지 않습니다.']],en:['Profiles on fire',['Beat your goal and the circle keeps filling inward up to 3×.','The more you study, the harder your profile burns. No fire trucks coming.']],ja:['燃えるプロフィール',['目標を超えると、円が内側へ2倍・3倍までぎっしり満ちていきます。','超えるほどプロフィールが燃え上がります。消防車は来ません。']]},
  {v:'3.1',d:'2026-12-08',ko:['패치노트 생김',['지금 보고 계신 이것입니다.','개발자만 쓸 수 있습니다. 민원은 개발자에게 직접 DM 주세요.']],en:['Patch notes exist now',['You’re reading it.','Only the dev can write here. Complaints go straight to the dev’s DMs.']],ja:['パッチノート誕生',['今あなたが読んでいるこれです。','書けるのは開発者だけ。苦情は開発者に直接DMで。']]},
  {v:'3.2',d:'2026-12-09',ko:['15분 채팅방',['친구 탭에 채팅방이 생겼습니다. 단, 15분에 딱 한 마디.','수다 떨다 공부 안 하는 사태를 막기 위한 개발자의 깊은 배려입니다.']],en:['The 15-minute chat room',['A chat room in the Friends tab. One message per 15 minutes. That’s it.','A deeply caring design to stop you from chatting instead of studying.']],ja:['15分チャット',['友達タブにチャットが登場。ただし15分にひとことだけ。','おしゃべりで勉強しなくなる事態を防ぐ、開発者の深い配慮です。']]},
- {v:'3.3',d:'2026-12-10',ko:['깨어 있나요? 검문소',['2시간 연속 집중하면 "아직 깨어 있나요?" 팝업이 뜹니다. 물도 좀 마시라고 잔소리합니다.','10분 동안 대답이 없으면 잠든 걸로 간주하고 타이머를 멈춥니다. 자면서 공부 시간 쌓기 금지.']],en:['The are-you-awake checkpoint',['After 2 straight hours of focus, a "Still awake?" popup appears and nags you to drink water.','No answer for 10 minutes? We assume you fell asleep and stop the timer. No studying in your sleep.']],ja:['起きてる？検問所',['2時間連続で集中すると「まだ起きてますか？」が出ます。水も飲めと言ってきます。','10分返事がなければ寝落ち認定でタイマー停止。寝ながら勉強時間を稼ぐのは禁止です。']]}
+ {v:'3.3',d:'2026-12-10',ko:['깨어 있나요? 검문소',['2시간 연속 집중하면 "아직 깨어 있나요?" 팝업이 뜹니다. 물도 좀 마시라고 잔소리합니다.','10분 동안 대답이 없으면 잠든 걸로 간주하고 타이머를 멈춥니다. 자면서 공부 시간 쌓기 금지.']],en:['The are-you-awake checkpoint',['After 2 straight hours of focus, a "Still awake?" popup appears and nags you to drink water.','No answer for 10 minutes? We assume you fell asleep and stop the timer. No studying in your sleep.']],ja:['起きてる？検問所',['2時間連続で集中すると「まだ起きてますか？」が出ます。水も飲めと言ってきます。','10分返事がなければ寝落ち認定でタイマー停止。寝ながら勉強時間を稼ぐのは禁止です。']]},
+ {v:'3.4',d:'2026-12-10',ko:['업적 시스템 & 프로필 꾸미기',['업적 38개가 생겼습니다. 숨겨진 업적도 하나 있어요. 뭔지는 비밀.','업적을 많이 딸수록 이름 카드를 화려하게 꾸밀 수 있어요. 순위에서 내 이름을 눌러 보세요.','이름 옆에 아침형·올빼미형 같은 공부 시간대가 붙습니다. 밤샘 공부는 이제 모두가 압니다.']],en:['Achievements & profile styles',['38 achievements, including one secret. What is it? Secret.','The more you unlock, the fancier your name card can get. Tap your name in the ranking.','Your study-hours type (morning person, night owl…) now shows next to your name. Everyone knows about your all-nighters now.']],ja:['実績システム＆プロフィールの飾り',['実績が38個登場。隠し実績もひとつ。中身は秘密です。','実績を取るほど名前カードを豪華に飾れます。ランキングで自分の名前を押してみて。','名前の横に朝型・フクロウ型などの勉強時間帯が付きます。徹夜はもうバレバレです。']]}
 ];
 let OWNER=null,devNotes=[],patchUnsub=null;
 function renderPatch(){
@@ -1135,7 +1222,7 @@ $('chatSend').onclick=async()=>{
   const b=FB.writeBatch(FB.db);
   b.set(FB.doc(FB.db,'chat',Date.now().toString(36)+'-'+ME.slice(0,6)),{uid:ME,text,nick:(S.nick||t('friend')).slice(0,16),color:S.color,at:FB.serverTimestamp()});
   b.set(FB.doc(FB.db,'chatlimit',ME),{last:FB.serverTimestamp()});
-  await b.commit();
+  await b.commit();cntAdd('chats');
   $('chatIn').value='';$('chatCnt').textContent='0/200';chatNext=Date.now()+CHAT_GAP_MIN*60000;
  }catch(e){toast(t('chatFail'));FB.getDoc(FB.doc(FB.db,'chatlimit',ME)).then(s=>{const l=s.exists()?tsMs((s.data()||{}).last):0;chatNext=l?l+CHAT_GAP_MIN*60000:0;renderChatBox()}).catch(()=>{})}
  chatSending=false;renderChatBox();
@@ -1149,6 +1236,193 @@ function setFView(v){
  if(v==='chat'){renderChat();updateChatBadge();const box=$('chatList');box.scrollTop=box.scrollHeight}
 }
 $('fsRank').onclick=()=>setFView('rank');$('fsChat').onclick=()=>setFView('chat');
+
+// ===== 업적 · 프로필 꾸미기 · 공부 시간대 =====
+const ACH=[
+ // 누적
+ {id:'first',ic:'👣',ko:['첫 발자국','집중 1회를 처음으로 끝내기'],en:['First step','Finish your first focus session'],ja:['はじめの一歩','初めて集中を1回やり切る'],ok:c=>c.first},
+ {id:'t10',ic:'🔟',ko:['10시간 클럽','누적 공부 10시간'],en:['10-hour club','10 hours of study in total'],ja:['10時間クラブ','累計10時間勉強'],ok:c=>c.tot>=36000},
+ {id:'t50',ic:'📚',ko:['50시간','누적 공부 50시간'],en:['50 hours','50 hours in total'],ja:['50時間','累計50時間'],ok:c=>c.tot>=180000},
+ {id:'t100',ic:'💯',ko:['100시간 돌파','누적 공부 100시간'],en:['Century','100 hours in total'],ja:['100時間突破','累計100時間'],ok:c=>c.tot>=360000},
+ {id:'t300',ic:'🏔️',ko:['300시간','누적 공부 300시간'],en:['300 hours','300 hours in total'],ja:['300時間','累計300時間'],ok:c=>c.tot>=1080000},
+ {id:'t1000',ic:'🧙',ko:['1000시간 장인','누적 공부 1000시간'],en:['1000-hour master','1000 hours in total'],ja:['1000時間の匠','累計1000時間'],ok:c=>c.tot>=3600000},
+ // 하루
+ {id:'d1',ic:'🌱',ko:['워밍업','하루 1시간 공부'],en:['Warm-up','Study 1 hour in a day'],ja:['ウォームアップ','1日1時間勉強'],ok:c=>c.maxDay>=3600},
+ {id:'d3',ic:'🪑',ko:['진득하게','하루 3시간 공부'],en:['Sitting tight','Study 3 hours in a day'],ja:['じっくり','1日3時間勉強'],ok:c=>c.maxDay>=10800},
+ {id:'d6',ic:'🤖',ko:['공부 기계','하루 6시간 공부'],en:['Study machine','Study 6 hours in a day'],ja:['勉強マシーン','1日6時間勉強'],ok:c=>c.maxDay>=21600},
+ {id:'d9',ic:'👽',ko:['인간 맞음?','하루 9시간 공부'],en:['Are you human?','Study 9 hours in a day'],ja:['人間ですか？','1日9時間勉強'],ok:c=>c.maxDay>=32400},
+ {id:'g1',ic:'🎯',ko:['목표 달성','하루 목표를 처음 채우기'],en:['Goal reached','Hit your daily goal'],ja:['目標達成','1日の目標を初めて達成'],ok:c=>c.ratio>=1},
+ {id:'g2',ic:'🔥',ko:['불타오르네','하루 목표의 2배'],en:['On fire','Double your daily goal'],ja:['燃えてきた','1日の目標の2倍'],ok:c=>c.ratio>=2},
+ {id:'g3',ic:'☄️',ko:['3배 불꽃','하루 목표의 3배'],en:['Triple blaze','Triple your daily goal'],ja:['3倍の炎','1日の目標の3倍'],ok:c=>c.ratio>=3},
+ // 꾸준함
+ {id:'s3',ic:'🥉',ko:['작심삼일 돌파','3일 연속 공부'],en:['Past day three','Study 3 days in a row'],ja:['三日坊主卒業','3日連続で勉強'],ok:c=>c.streak>=3},
+ {id:'s7',ic:'📆',ko:['일주일 개근','7일 연속 공부'],en:['Perfect week','Study 7 days in a row'],ja:['1週間皆勤','7日連続で勉強'],ok:c=>c.streak>=7},
+ {id:'s14',ic:'🗓️',ko:['2주 개근','14일 연속 공부'],en:['Two-week streak','Study 14 days in a row'],ja:['2週間皆勤','14日連続で勉強'],ok:c=>c.streak>=14},
+ {id:'s30',ic:'👑',ko:['한 달 개근','30일 연속 공부'],en:['Month-long streak','Study 30 days in a row'],ja:['1か月皆勤','30日連続で勉強'],ok:c=>c.streak>=30},
+ {id:'wg1',ic:'✅',ko:['주간 목표 달성','주 목표를 처음 채우기'],en:['Weekly goal','Hit your weekly goal'],ja:['週の目標達成','週の目標を初めて達成'],ok:c=>c.wk>=1},
+ {id:'wg4',ic:'🏅',ko:['한 달 내내 달성','주 목표 4주 연속 달성'],en:['Four weeks strong','Hit your weekly goal 4 weeks in a row'],ja:['4週連続達成','週の目標を4週連続で達成'],ok:c=>c.wk>=4},
+ // 시간대
+ {id:'dawn',ic:'🌅',ko:['새벽형 인간','새벽 4~6시에 집중 시작'],en:['Early bird','Start focusing between 4 and 6 a.m.'],ja:['朝型人間','朝4〜6時に集中スタート'],ok:c=>c.dawn},
+ {id:'owl',ic:'🦉',ko:['올빼미','새벽 2시 넘어서까지 공부'],en:['Night owl','Still studying after 2 a.m.'],ja:['フクロウ','深夜2時過ぎまで勉強'],ok:c=>c.owl},
+ {id:'lunch',ic:'🍱',ko:['점심도 공부','12시대에 집중 1회 끝내기'],en:['Working lunch','Finish a focus session between 12 and 1 p.m.'],ja:['昼休みも勉強','12時台に集中を1回終える'],ok:c=>c.lunch},
+ {id:'wkend',ic:'🛡️',ko:['주말 전사','토·일 둘 다 3시간 이상'],en:['Weekend warrior','3+ hours on both Saturday and Sunday'],ja:['週末戦士','土日どちらも3時間以上'],ok:c=>c.wkend},
+ // 사이클
+ {id:'full1',ic:'🍅',ko:['풀코스','집중-휴식 반복을 끝까지 완주'],en:['Full course','Complete every round of a cycle'],ja:['フルコース','集中＋休憩を最後まで完走'],ok:c=>c.full>=1},
+ {id:'full10',ic:'🍽️',ko:['풀코스 10번','반복을 10번 완주'],en:['Ten full courses','Complete 10 full cycles'],ja:['フルコース10回','10回完走'],ok:c=>c.full>=10},
+ {id:'cont3',ic:'🏃',ko:['마라토너','멈추지 않고 집중 3시간'],en:['Marathoner','3 hours of focus without pausing'],ja:['マラソンランナー','止めずに集中3時間'],ok:c=>c.cont3},
+ {id:'awake10',ic:'☕',ko:['깨어 있어요!','"깨어 있나요?"에 10번 대답'],en:['I\'m awake!','Answer "Still awake?" 10 times'],ja:['起きてます！','「まだ起きてますか？」に10回応える'],ok:c=>c.awakeYes>=10},
+ {id:'slept',ic:'😴',ko:['꿀잠','공부하다 잠들어서 타이머가 멈춤'],en:['Sweet dreams','Fell asleep and the timer stopped itself'],ja:['爆睡','勉強中に寝落ちしてタイマー停止'],ok:c=>c.slept},
+ // 소셜
+ {id:'top1',ic:'🥇',ko:['오늘의 1등','오늘 순위 1등 하기'],en:['Number one','Top today\'s ranking'],ja:['今日の1位','今日のランキング1位'],ok:c=>c.top1},
+ {id:'top3w',ic:'🏆',ko:['왕좌 유지','3주 연속 주간 1등'],en:['Throne keeper','Weekly #1 three weeks in a row'],ja:['王座キープ','3週連続で週間1位'],ok:c=>c.top3w},
+ {id:'together',ic:'🤝',ko:['동반자','친구와 동시에 1시간 공부'],en:['Study buddy','Study 1 hour at the same time as a friend'],ja:['勉強仲間','友達と同時に1時間勉強'],ok:c=>c.together>=3600},
+ {id:'chat1',ic:'💬',ko:['첫 마디','채팅 처음 보내기'],en:['First words','Send your first chat message'],ja:['最初のひとこと','初めてチャットを送る'],ok:c=>c.chats>=1},
+ {id:'chat50',ic:'🗣️',ko:['수다쟁이','채팅 50개'],en:['Chatterbox','Send 50 chat messages'],ja:['おしゃべり','チャット50件'],ok:c=>c.chats>=50},
+ {id:'note10',ic:'📝',ko:['한마디 장인','메모 10번 올리기'],en:['Note master','Post 10 notes'],ja:['ひとことの匠','メモを10回投稿'],ok:c=>c.notes>=10},
+ // 기타
+ {id:'bg5',ic:'🖼️',ko:['인테리어','배경 5개 이상 써 보기'],en:['Interior designer','Try 5 different backgrounds'],ja:['インテリア','背景を5種類以上使う'],ok:c=>c.bgs>=5},
+ {id:'breath5',ic:'🧘',ko:['호흡 명상','호흡 탭에서 5분'],en:['Mindful','Spend 5 minutes in Breathe'],ja:['呼吸瞑想','呼吸タブで5分'],ok:c=>c.breath>=300},
+ {id:'patch',ic:'📜',ko:['개발자 응원단','패치노트 열어 보기'],en:['Dev\'s cheer squad','Open the patch notes'],ja:['開発者の応援団','パッチノートを開く'],ok:c=>c.patch},
+ {id:'xmas',ic:'🎄',hidden:1,ko:['메리 공부마스','크리스마스에 공부하기'],en:['Merry Studymas','Study on Christmas Day'],ja:['メリー勉強マス','クリスマスに勉強する'],ok:c=>c.xmas}
+];
+const ACH_IDS=new Set(ACH.map(a=>a.id));
+const FRAMES=[['none',0],['mint',3],['peach',5],['night',8],['sakura',12],['gold',16],['aurora',22],['flame',28],['holo',34]];
+const NAMEFX=[['none',0],['color',2],['glow',7],['shine',14],['rainbow',25]];
+const AT={
+ ko:{unlocked:'업적 달성!',firstSum:'지금까지 기록으로 업적 {n}개를 땄어요!',prof:'프로필',count:'업적 {n} / {m}',frame:'카드 꾸미기',fx:'이름 효과',badge:'대표 업적',none:'없음',need:'업적 {n}개 필요',tod:'공부 시간대',todNone:'아직 기록이 부족해요 (2시간 이상 필요)',hint:'업적을 많이 딸수록 더 화려한 장식이 열려요.',tapMe:'내 프로필을 눌러 꾸며 보세요',achList:'업적',secret:'숨겨진 업적',noData:'이 친구는 아직 업적 정보가 없어요 (새로고침하면 생겨요).',
+  f_none:'기본',f_mint:'민트',f_peach:'피치',f_night:'밤하늘',f_sakura:'벚꽃',f_gold:'골드',f_aurora:'오로라',f_flame:'불꽃',f_holo:'홀로그램',x_none:'기본',x_color:'내 색깔',x_glow:'빛나는',x_shine:'반짝임',x_rainbow:'무지개',
+  t_morning:'🌅 아침형',t_day:'☀️ 낮형',t_evening:'🌆 저녁형',t_night:'🦉 올빼미형',t_all:'🌈 올라운더'},
+ en:{unlocked:'Achievement unlocked!',firstSum:'Your past records earned you {n} achievements!',prof:'Profile',count:'Achievements {n} / {m}',frame:'Card style',fx:'Name effect',badge:'Featured badge',none:'None',need:'Needs {n} achievements',tod:'Study hours',todNone:'Not enough data yet (needs 2+ hours)',hint:'Unlock more achievements to unlock fancier styles.',tapMe:'Tap your profile to decorate it',achList:'Achievements',secret:'Secret achievement',noData:'This friend has no achievement data yet (it appears after they refresh).',
+  f_none:'Plain',f_mint:'Mint',f_peach:'Peach',f_night:'Night sky',f_sakura:'Sakura',f_gold:'Gold',f_aurora:'Aurora',f_flame:'Flame',f_holo:'Hologram',x_none:'Plain',x_color:'My color',x_glow:'Glow',x_shine:'Shine',x_rainbow:'Rainbow',
+  t_morning:'🌅 Morning type',t_day:'☀️ Daytime type',t_evening:'🌆 Evening type',t_night:'🦉 Night owl',t_all:'🌈 All-rounder'},
+ ja:{unlocked:'実績解除！',firstSum:'これまでの記録で実績を{n}個獲得しました！',prof:'プロフィール',count:'実績 {n} / {m}',frame:'カードの飾り',fx:'名前エフェクト',badge:'代表実績',none:'なし',need:'実績{n}個で解放',tod:'勉強する時間帯',todNone:'まだ記録が足りません（2時間以上必要）',hint:'実績をたくさん取るほど、豪華な飾りが解放されます。',tapMe:'自分のプロフィールを押して飾ってみよう',achList:'実績',secret:'隠し実績',noData:'この友達にはまだ実績データがありません（更新すると表示されます）。',
+  f_none:'シンプル',f_mint:'ミント',f_peach:'ピーチ',f_night:'夜空',f_sakura:'桜',f_gold:'ゴールド',f_aurora:'オーロラ',f_flame:'炎',f_holo:'ホログラム',x_none:'シンプル',x_color:'マイカラー',x_glow:'光る',x_shine:'きらめき',x_rainbow:'虹色',
+  t_morning:'🌅 朝型',t_day:'☀️ 昼型',t_evening:'🌆 夜型',t_night:'🦉 フクロウ型',t_all:'🌈 オールラウンダー'}
+};
+const at=(k,v={})=>String((AT[S.lang]||AT.ko)[k]??AT.ko[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const aName=a=>(a[S.lang]||a.ko)[0], aDesc=a=>(a[S.lang]||a.ko)[1];
+
+var ACHS=load('ct.ach',null);const achFirst=!ACHS;if(!ACHS)ACHS={};
+function cntSet(k,v){if(CNT[k]===v)return;CNT[k]=v;save('ct.cnt',CNT);achSoon()}
+function cntAdd(k,n=1){CNT[k]=(+CNT[k]||0)+n;save('ct.cnt',CNT);achSoon()}
+var achT=null;function achSoon(){clearTimeout(achT);achT=setTimeout(evalAch,400)}
+
+function achCtx(){
+ const s={...stats};const k0=dayKey(new Date());s[k0]=(s[k0]||0)+unsaved;
+ const keys=Object.keys(s).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();
+ let tot=0,maxDay=0;for(const k of keys){const v=+s[k]||0;tot+=v;if(v>maxDay)maxDay=v}
+ const D=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+ // 연속 공부 일수 (하루 1분 이상)
+ let streak=0,run1=0,prev=null;for(const k of keys){if((+s[k]||0)<60)continue;const d=D(k);run1=(prev&&Math.round((d-prev)/864e5)===1)?run1+1:1;prev=d;if(run1>streak)streak=run1}
+ // 주 목표 연속
+ const wk={};for(const k of keys){const m=dayKey(monday(D(k)));wk[m]=(wk[m]||0)+(+s[k]||0)}
+ const wg=(S.weekGoal||900)*60;let wkBest=0,wr=0,wp=null;for(const m of Object.keys(wk).sort()){if(wk[m]<wg){wr=0;wp=null;continue}const d=D(m);wr=(wp&&Math.round((d-wp)/864e5)===7)?wr+1:1;wp=d;if(wr>wkBest)wkBest=wr}
+ // 주말 전사
+ let wkend=false;for(const k of keys){const d=D(k);if(d.getDay()!==6||(+s[k]||0)<10800)continue;const n=new Date(d);n.setDate(d.getDate()+1);if((+s[dayKey(n)]||0)>=10800){wkend=true;break}}
+ // 왕좌 유지
+ const wt=Object.keys(CNT.weekTop||{}).sort();let top3w=false;for(let i=2;i<wt.length;i++){if(Math.round((D(wt[i])-D(wt[i-2]))/864e5)===14){top3w=true;break}}
+ return{tot,maxDay,ratio:maxDay/Math.max(60,(S.goal||180)*60),streak,wk:wkBest,wkend,top3w,xmas:keys.some(k=>k.endsWith('-12-25')&&(+s[k]||0)>=60),
+  first:!!CNT.first,dawn:!!CNT.dawn,owl:!!CNT.owl,lunch:!!CNT.lunch,full:+CNT.full||0,cont3:!!CNT.cont3,awakeYes:+CNT.awakeYes||0,slept:!!CNT.slept,top1:!!CNT.top1,together:+CNT.together||0,chats:+CNT.chats||0,notes:+CNT.notes||0,bgs:(CNT.bgs||[]).length,breath:+CNT.breath||0,patch:!!CNT.patch};
+}
+var achReady=false;
+function evalAch(){
+ const c=achCtx(),neu=[];
+ for(const a of ACH)if(!ACHS[a.id]&&a.ok(c)){ACHS[a.id]=Date.now();neu.push(a)}
+ const silent=achFirst&&!achReady;achReady=true;
+ if(!neu.length){if(silent)save('ct.ach',ACHS);return}
+ save('ct.ach',ACHS);
+ if(silent)achPop({ic:'🏆',name:at('firstSum',{n:neu.length}),desc:at('tapMe')});
+ else neu.forEach(a=>achPop({ic:a.ic,name:aName(a),desc:aDesc(a)}));
+ renderFriends();if(profId)openProfile(profId);try{push()}catch(e){}
+}
+
+// 큰 업적 토스트
+var achQ=[],achShowing=false;
+function achPop(x){achQ.push(x);if(!achShowing)achNext()}
+function achNext(){
+ const x=achQ.shift();if(!x){achShowing=false;return}achShowing=true;
+ const el=$('achPop');$('apIc').textContent=x.ic;$('apHd').textContent=at('unlocked');$('apNm').textContent=x.name;$('apDs').textContent=x.desc;
+ el.hidden=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('in');fanfare();
+ clearTimeout(achNext.t);achNext.t=setTimeout(achHide,3200);
+}
+function achHide(){const el=$('achPop');if(el.hidden)return;el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');achNext()},380)}
+$('achPop').addEventListener('click',()=>{clearTimeout(achNext.t);achHide()});
+function fanfare(){
+ if(!S.snd||!actx)return;if(actx.state==='suspended')try{actx.resume()}catch(e){}
+ try{[[523,0],[659,.12],[784,.24],[1047,.38]].forEach(([f,x],i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+x,d=i===3?.6:.18;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.22,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.02)})}catch(e){}
+}
+
+// 공부 시간대 (최근 28일, 시간대별 집중 초)
+function todArr(){const a=new Array(24).fill(0);for(const k in TOD){const r=TOD[k];if(Array.isArray(r))for(let h=0;h<24;h++)a[h]+=+r[h]||0}return a.map(v=>Math.round(v/60))}
+function todTrim(){const lim=new Date();lim.setDate(lim.getDate()-28);const lk=dayKey(lim);for(const k in TOD)if(k<lk)delete TOD[k]}
+function todType(arr){
+ if(!Array.isArray(arr)||arr.length!==24)return null;const tot=arr.reduce((a,b)=>a+(+b||0),0);if(tot<120)return null;
+ const sum=(a,b)=>{let s=0;for(let h=a;h<b;h++)s+=+arr[h%24]||0;return s};
+ const g={morning:sum(5,10),day:sum(10,17),evening:sum(17,22),night:sum(22,29)};
+ const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];return top[1]/tot<.4?'all':top[0];
+}
+const ownAchCount=()=>Object.keys(ACHS).filter(k=>ACH_IDS.has(k)).length;
+const achListOf=f=>f.id===ME?Object.keys(ACHS):(Array.isArray(f.ach)?f.ach:[]);
+const decoOf=f=>{const d=(f.id===ME?S.deco:f.deco)||{},n=achListOf(f).filter(k=>ACH_IDS.has(k)).length;
+ const fr=FRAMES.find(x=>x[0]===d.frame),fx=NAMEFX.find(x=>x[0]===d.fx);
+ return{frame:fr&&fr[1]<=n?fr[0]:'none',fx:fx&&fx[1]<=n?fx[0]:'none',badge:achListOf(f).includes(d.badge)?d.badge:''}};
+// 순위 줄에 들어갈 이름 부분
+function nameHtml(f,nm){
+ const d=decoOf(f),b=d.badge?ACH.find(a=>a.id===d.badge):null,tt=todType(f.id===ME?todArr():f.tod);
+ return `<div class="nm"><span class="nmt nfx-${d.fx}">${esc(nm)}${f.id===ME?esc(t('me')):''}</span>${b?`<span class="nbdg" title="${esc(aName(b))}">${b.ic}</span>`:''}${tt?`<span class="ntod" title="${esc(at('t_'+tt))}">${esc(at('t_'+tt))}</span>`:''}</div>`;
+}
+const frowCls=f=>' dk-'+decoOf(f).frame;
+
+// 프로필 창
+var profId=null;
+function openProfile(id){
+ const f=id===ME?(friends.find(x=>x.id===ME)||{id:ME,nick:S.nick,color:S.color}):friends.find(x=>x.id===id);if(!f)return;
+ profId=id;const mine=id===ME,list=achListOf(f).filter(k=>ACH_IDS.has(k)),n=list.length,d=decoOf(f),c=safeCol(mine?S.color:f.color);
+ const tod=mine?todArr():f.tod,tt=todType(tod),mx=Array.isArray(tod)?Math.max(1,...tod.map(Number)):1;
+ let h=`<div class="pcard frow${frowCls(f)}" style="--uc:${c}"><span class="pav" style="background:${c}">${esc((f.nick||'?').slice(0,1))}</span>${nameHtml(f,f.nick||t('friend'))}<span class="pcnt">${esc(at('count',{n,m:ACH.length}))}</span></div>`;
+ h+=`<div class="psec"><b>${esc(at('tod'))}</b>${tt?` <span class="ptag">${esc(at('t_'+tt))}</span>`:''}`;
+ h+=Array.isArray(tod)&&tt?`<div class="pbars">${tod.map((v,i)=>`<i style="height:${Math.max(4,Math.round((+v||0)/mx*100))}%" title="${i}:00 · ${hm(+v||0)}"></i>`).join('')}</div><div class="pbx"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`:`<p class="muted">${esc(at('todNone'))}</p>`;
+ h+=`</div>`;
+ if(mine){
+  h+=`<p class="muted phint">${esc(at('hint'))}</p>`;
+  h+=`<div class="psec"><b>${esc(at('frame'))}</b><div class="popts">${FRAMES.map(([k,need])=>`<button class="popt dk-${k}${need>n?' lk':''}" data-frame="${k}" aria-pressed="${d.frame===k}" ${need>n?'disabled':''}><span>${esc(at('f_'+k))}</span>${need>n?`<small>🔒 ${esc(at('need',{n:need}))}</small>`:''}</button>`).join('')}</div></div>`;
+  h+=`<div class="psec"><b>${esc(at('fx'))}</b><div class="popts fx">${NAMEFX.map(([k,need])=>`<button class="popt${need>n?' lk':''}" data-fx="${k}" aria-pressed="${d.fx===k}" ${need>n?'disabled':''} style="--uc:${c}"><span class="nfx-${k}">${esc(at('x_'+k))}</span>${need>n?`<small>🔒 ${esc(at('need',{n:need}))}</small>`:''}</button>`).join('')}</div></div>`;
+  h+=`<div class="psec"><b>${esc(at('badge'))}</b><div class="pbdg"><button data-badge="" aria-pressed="${!d.badge}">${esc(at('none'))}</button>${ACH.filter(a=>list.includes(a.id)).map(a=>`<button data-badge="${a.id}" aria-pressed="${d.badge===a.id}" title="${esc(aName(a))}">${a.ic}</button>`).join('')}</div></div>`;
+ }
+ h+=`<div class="psec"><b>${esc(at('achList'))}</b>${!mine&&!Array.isArray(f.ach)?`<p class="muted">${esc(at('noData'))}</p>`:''}<div class="pach">${ACH.map(a=>{const got=list.includes(a.id),hid=a.hidden&&!got;return `<div class="pa${got?' got':''}"><span class="paic">${hid?'❔':a.ic}</span><span><b>${esc(hid?at('secret'):aName(a))}</b><small>${esc(hid?'???':aDesc(a))}</small></span></div>`}).join('')}</div></div>`;
+ $('profBody').innerHTML=h;$('profT').textContent=at('prof');$('prof').hidden=false;
+}
+function closeProfile(){$('prof').hidden=true;profId=null}
+$('prof').addEventListener('click',e=>{
+ if(e.target.id==='prof'||e.target.closest('#profX'))return closeProfile();
+ const b=e.target.closest('button[data-frame],button[data-fx],button[data-badge]');if(!b||b.disabled)return;
+ S.deco=Object.assign({},S.deco||{});
+ if(b.dataset.frame!==undefined)S.deco.frame=b.dataset.frame;if(b.dataset.fx!==undefined)S.deco.fx=b.dataset.fx;if(b.dataset.badge!==undefined)S.deco.badge=b.dataset.badge;
+ save('ct.settings',S);openProfile(ME);renderFriends();try{push()}catch(e){}
+});
+$('fl').addEventListener('click',e=>{const r=e.target.closest('.frow[data-id]');if(r)openProfile(r.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('prof').hidden){e.stopImmediatePropagation();closeProfile()}},true);
+
+// 순위 관련 업적 (오늘 1등, 주간 1등 기록, 같이 공부)
+function achRank(){
+ if(!ME||friends.length<2)return;
+ const d=[...friends].sort((a,b)=>fDay(b)-fDay(a));if(d[0].id===ME&&fDay(d[0])>0)cntSet('top1',true);
+ const w=[...friends].sort((a,b)=>fWeek(b)-fWeek(a));if(w[0].id===ME&&fWeek(w[0])>0){const mk=dayKey(monday(new Date()));if(!(CNT.weekTop||{})[mk]){CNT.weekTop=Object.assign({},CNT.weekTop,{[mk]:1});save('ct.cnt',CNT);achSoon()}}
+}
+var todSaved=0;
+function achTick(now,dlt){
+ const d=new Date(now),hr=d.getHours(),k=dayKey(d);
+ (TOD[k]=Array.isArray(TOD[k])?TOD[k]:new Array(24).fill(0))[hr]+=dlt;
+ run.cont=(run.cont||0)+dlt;if(run.cont>=10800)cntSet('cont3',true);
+ if(hr>=2&&hr<5)cntSet('owl',true);
+ try{if(friendStudying())CNT.together=(+CNT.together||0)+dlt}catch(e){}
+ if(now-todSaved>30000){todSaved=now;todTrim();save('ct.tod',TOD);save('ct.cnt',CNT);if((+CNT.together||0)>=3600)achSoon()}
+}
+function friendStudying(){return friends.some(f=>f.id!==ME&&isLive(f)&&f.live.phase==='focus')}
+// 호흡 탭 사용 시간
+setInterval(()=>{if(!document.hidden&&document.body.classList.contains('so')&&S.tab==='breath'){CNT.breath=(+CNT.breath||0)+1;if(CNT.breath%15===0||CNT.breath===300)cntAdd('breath',0)}},1000);
+setInterval(()=>{if(achReady)evalAch()},30000);
+setTimeout(evalAch,4000);
 
 // 테마 (라이트/다크)
 const sysDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
