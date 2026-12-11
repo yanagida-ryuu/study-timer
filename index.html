@@ -992,11 +992,12 @@ function startFirebase(){
  FB.onAuthStateChanged(FB.auth,async u=>{
   authKnown=true;
   authUser=u;if(unsub){unsub();unsub=null}friends=[];
-  if(!u){ME=null;myRef=null;frState='signedout';chatStop();renderChat();updateChatBadge();renderFriends();renderPatch();return}
+  if(!u){privStop();ME=null;myRef=null;frState='signedout';chatStop();renderChat();updateChatBadge();renderFriends();renderPatch();return}
   ME=u.uid;myRef=FB.doc(FB.db,'study',u.uid);frState='loading';renderFriends();renderPatch();chatStart();
   try{const snap=await FB.getDoc(myRef);if(snap.exists()){const d=snap.data()||{},days=d.days||{};for(const k in days){const v=+days[k]||0;if(v>(stats[k]||0))stats[k]=v}save('ct.stats',stats);if(!S.nick&&d.nick)S.nick=String(d.nick);if(noteLive(d.note)&&(!S.note||(+d.note.at||0)>(+S.note.at||0)))S.note={text:String(d.note.text).slice(0,60),at:+d.note.at}}}catch(e){}
   // 주인이 고쳐 준 공부 기록(fixes/{uid})이 있으면 그 값으로 덮어씀 (열려 있는 동안 와도 바로 반영)
   if(fixUnsub){fixUnsub();fixUnsub=null}
+  try{privStart(u.uid)}catch(e){}
   try{fixUnsub=FB.onSnapshot(FB.doc(FB.db,'fixes',u.uid),fs=>{if(!fs.exists())return;const f=fs.data()||{},at=+f.at||0;if(at<=(+S.fixAt||0))return;const dd=f.days||{};for(const k in dd){const v=+dd[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&isFinite(v)&&v>=0)stats[k]=v}S.fixAt=at;save('ct.stats',stats);save('ct.settings',S);renderStats();push()},()=>{})}catch(e){}
   if(!S.nick)S.nick=(u.displayName||'').slice(0,16);
   $('nick').value=S.nick||'';renderSettings();renderStats();
@@ -1391,7 +1392,7 @@ function evalAch(){
  save('ct.ach',ACHS);
  if(silent)achPop({ic:'🏆',name:at('firstSum',{n:neu.length}),desc:at('tapMe')});
  else neu.forEach(a=>achPop({ic:a.ic,name:aName(a),desc:aDesc(a)}));
- renderFriends();if(profId)openProfile(profId);try{push()}catch(e){}
+ renderFriends();if(profId)openProfile(profId);try{push()}catch(e){}privSoon();
 }
 
 // 큰 업적 토스트
@@ -1457,7 +1458,7 @@ $('prof').addEventListener('click',e=>{
  const b=e.target.closest('button[data-frame],button[data-fx],button[data-badge]');if(!b||b.disabled)return;
  S.deco=Object.assign({},S.deco||{});
  if(b.dataset.frame!==undefined)S.deco.frame=b.dataset.frame;if(b.dataset.fx!==undefined)S.deco.fx=b.dataset.fx;if(b.dataset.badge!==undefined)S.deco.badge=b.dataset.badge;
- save('ct.settings',S);openProfile(ME);renderFriends();try{push()}catch(e){}
+ S.decoAt=Date.now();save('ct.settings',S);openProfile(ME);renderFriends();try{push()}catch(e){}privSoon();
 });
 $('fl').addEventListener('click',e=>{const r=e.target.closest('.frow[data-id]');if(r)openProfile(r.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('prof').hidden){e.stopImmediatePropagation();closeProfile()}},true);
@@ -1482,6 +1483,29 @@ function friendStudying(){return friends.some(f=>f.id!==ME&&isLive(f)&&f.live.ph
 setInterval(()=>{if(!document.hidden&&document.body.classList.contains('so')&&S.tab==='breath'){CNT.breath=(+CNT.breath||0)+1;if(CNT.breath%15===0||CNT.breath===300)cntAdd('breath',0)}},1000);
 setInterval(()=>{if(achReady)evalAch()},30000);
 setTimeout(evalAch,4000);
+// 기기 간 동기화: 업적·카운터·꾸미기·시간대 기록을 본인만 볼 수 있는 priv/{uid}에 저장하고 합침
+var privRef=null,privSig='',privT=null,privUnsub=null;
+function privData(){return{cnt:CNT,ach:ACHS,deco:S.deco||{},decoAt:+S.decoAt||0,tod:TOD,at:Date.now()}}
+function privSoon(){if(!privRef)return;clearTimeout(privT);privT=setTimeout(privPush,2500)}
+function privPush(){if(!privRef)return;todTrim();const d=privData(),sig=JSON.stringify([d.cnt,d.ach,d.deco,d.decoAt,d.tod]);if(sig===privSig)return;privSig=sig;FB.setDoc(privRef,JSON.parse(JSON.stringify(d))).catch(()=>{privSig=''})}
+function mergePriv(p){
+ let ch=false;const c=p.cnt||{};
+ for(const k in c){const v=c[k],l=CNT[k];
+  if(typeof v==='number'){if(!(+l>=v)){CNT[k]=v;ch=true}}
+  else if(typeof v==='boolean'){if(v&&!l){CNT[k]=true;ch=true}}
+  else if(Array.isArray(v)){const st=new Set(Array.isArray(l)?l:[]),n=st.size;v.forEach(x=>st.add(x));if(st.size!==n){CNT[k]=[...st];ch=true}}
+  else if(v&&typeof v==='object'){const o=Object.assign({},l||{});let a=false;for(const x in v)if(!(x in o)){o[x]=v[x];a=true}if(a){CNT[k]=o;ch=true}}}
+ const a=p.ach||{};for(const k in a)if(ACH_IDS.has(k)&&!ACHS[k]){ACHS[k]=+a[k]||Date.now();ch=true}
+ const td=p.tod||{};for(const k in td){if(!Array.isArray(td[k])||!/^\d{4}-\d\d-\d\d$/.test(k))continue;const r=Array.isArray(TOD[k])?TOD[k]:(TOD[k]=new Array(24).fill(0));for(let h=0;h<24;h++){const v=+td[k][h]||0;if(v>(+r[h]||0)){r[h]=v;ch=true}}}
+ if((+p.decoAt||0)>(+S.decoAt||0)&&p.deco&&typeof p.deco==='object'){S.deco=p.deco;S.decoAt=+p.decoAt;save('ct.settings',S);ch=true}
+ if(ch){save('ct.cnt',CNT);save('ct.ach',ACHS);todTrim();save('ct.tod',TOD);renderFriends();if(profId)openProfile(profId);try{push()}catch(e){}achSoon()}
+}
+function privStart(uid){privStop();privRef=FB.doc(FB.db,'priv',uid);privUnsub=FB.onSnapshot(privRef,sn=>{if(sn.exists())mergePriv(sn.data()||{});privSoon()},()=>{})}
+function privStop(){if(privUnsub)privUnsub();privUnsub=null;privRef=null;privSig='';clearTimeout(privT)}
+setInterval(privPush,60000);
+window.addEventListener('pagehide',()=>{try{privPush()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{privPush()}catch(e){}});
+
 
 // ===== 스톱워치 (공부 기록과 따로) =====
 const SW=Object.assign({running:false,start:0,acc:0,laps:[]},load('ct.sw',{}));

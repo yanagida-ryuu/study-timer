@@ -23,6 +23,12 @@ service cloud.firestore {
                 && request.resource.data.note.text is string
                 && request.resource.data.note.text.size() <= 60));
     }
+    // 업적·꾸미기 등 기기 간 동기화용: 본인만 읽고 씀
+    match /priv/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['cnt','ach','deco','decoAt','tod','at']);
+    }
     // 주인 계정은 공부 기록(days)만 고쳐 줄 수 있어요.
     match /study/{uid} {
       allow update: if request.auth != null
