@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>컬러 집중 타이머</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1018,7 +1019,11 @@ $('tbWeek').onclick=()=>{frTab='week';$('tbWeek').setAttribute('aria-pressed','t
   run.dur=+R.dur;run.rem=Math.max(0,Math.min(+R.rem||0,run.dur));run.endAt=+R.endAt||0;run.running=!!R.running;run.last=+R.last||Date.now();run.awake=Math.max(0,+R.awake||0);
   if(R.doneKey&&!run.running)setDone(R.doneKey,R.doneVars||{});
   const now=Date.now();let guard=0;
-  while(run.running&&run.endAt<=now&&guard++<200){
+  // 닫혀 있던 시간이 2시간을 넘으면 '자리 비움'으로 보고, 마지막으로 본 시점에서 멈춤 (공부 시간 안 넣음)
+  const seen=+R.at||run.last;
+  if(run.running&&now-seen>2*3600*1000){run.running=false;run.rem=Math.max(0,Math.min(run.dur,(run.endAt-seen)/1000));run.last=now}
+  // 그보다 짧으면 지나간 단계를 최대 두 번(집중→휴식→집중)까지만 따라잡음
+  while(run.running&&run.endAt<=now&&guard++<2){
    const t0=run.endAt;
    if(run.phase==='focus')unsaved+=Math.max(0,(t0-run.last)/1000);
    run.last=t0;
@@ -1030,6 +1035,7 @@ $('tbWeek').onclick=()=>{frTab='week';$('tbWeek').setAttribute('aria-pressed','t
     run.endAt=t0+run.rem*1000;
    }else{run.rem=0;run.running=false;run.dur=S.focusMin*60;setDone('doneOnce');break}
   }
+  if(run.running&&run.endAt<=now){run.running=false;run.rem=run.dur;run.last=now}
   if(run.running)run.rem=Math.max(0,(run.endAt-now)/1000);
   commit(true);
  }
