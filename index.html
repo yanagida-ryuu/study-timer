@@ -931,7 +931,13 @@ const HEART=60000,LIVE_MS=180000;
 const trimDays=()=>{const lim=new Date();lim.setDate(lim.getDate()-62);const lk=dayKey(lim),o={};for(const k in stats)if(k>=lk)o[k]=Math.round(stats[k]);return o};
 const NOTE_MS=86400000;
 const noteLive=n=>n&&typeof n.text==='string'&&n.text.trim()&&Date.now()-(+n.at||0)<NOTE_MS;
-function body(){return{note:noteLive(S.note)?{text:S.note.text.slice(0,60),at:S.note.at}:null,nick:(S.nick||'').slice(0,16),color:S.color,goal:S.goal,weekGoal:S.weekGoal,days:trimDays(),ach:Object.keys(ACHS).filter(k=>ACH_IDS.has(k)),deco:{frame:String((S.deco||{}).frame||'none').slice(0,12),fx:String((S.deco||{}).fx||'none').slice(0,12),badge:String((S.deco||{}).badge||'').slice(0,12)},tod:todArr(),live:{running:run.running,phase:run.phase,at:Date.now()},updatedAt:Date.now()}}
+function body(){return{note:noteLive(S.note)?{text:S.note.text.slice(0,60),at:S.note.at}:null,nick:(S.nick||'').slice(0,16),color:S.color,goal:S.goal,weekGoal:S.weekGoal,days:trimDays(),ach:Object.keys(ACHS).filter(k=>ACH_IDS.has(k)),deco:{frame:String((S.deco||{}).frame||'none').slice(0,12),fx:String((S.deco||{}).fx||'none').slice(0,12),badge:String((S.deco||{}).badge||'').slice(0,12)},tod:todArr(),live:liveBody(),updatedAt:Date.now()}}
+// 여러 기기·탭에서 동시에 켜 둘 때: 기록은 큰 값끼리 합치고, 다른 기기가 공부 중이면 그 상태를 덮어쓰지 않음
+const DEV=Math.random().toString(36).slice(2,8);let myServer=null;
+function liveBody(){const L=myServer&&myServer.live;if(!run.running&&L&&L.running&&L.dev&&L.dev!==DEV&&Date.now()-(+L.at||0)<LIVE_MS)return L;return{running:run.running,phase:run.phase,at:Date.now(),dev:DEV}}
+function mergeDays(src){if(!src||typeof src!=='object')return false;let ch=false;for(const k in src){const v=+src[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!isFinite(v))continue;if(v>(+stats[k]||0)+1){stats[k]=v;ch=true}}if(ch){save('ct.stats',stats);try{renderStats()}catch(e){}}return ch}
+function mergeOwn(d){myServer=d;mergeDays(d.days)}
+window.addEventListener('storage',e=>{if(e.key==='ct.stats'&&e.newValue){try{mergeDays(JSON.parse(e.newValue))}catch(x){}}});
 async function push(){
  if(!myRef)return;
  if(pushing){again=true;return}
@@ -1046,7 +1052,7 @@ function startFirebase(){
   try{fixUnsub=FB.onSnapshot(FB.doc(FB.db,'fixes',u.uid),fs=>{if(!fs.exists())return;const f=fs.data()||{},at=+f.at||0;if(at<=(+S.fixAt||0))return;const dd=f.days||{};for(const k in dd){const v=+dd[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&isFinite(v)&&v>=0)stats[k]=v}S.fixAt=at;save('ct.stats',stats);save('ct.settings',S);renderStats();push()},()=>{})}catch(e){}
   if(!S.nick)S.nick=(u.displayName||'').slice(0,16);
   $('nick').value=S.nick||'';renderSettings();renderStats();
-  unsub=FB.onSnapshot(FB.collection(FB.db,'study'),snap=>{frState='ok';friends=snap.docs.map(d=>Object.assign({id:d.id},d.data()));renderFriends()},()=>{frState='err';renderFriends()});
+  unsub=FB.onSnapshot(FB.collection(FB.db,'study'),snap=>{frState='ok';friends=snap.docs.map(d=>Object.assign({id:d.id},d.data()));const mine=friends.find(f=>f.id===ME);if(mine)mergeOwn(mine);renderFriends()},()=>{frState='err';renderFriends()});
   push();
  });
 }
